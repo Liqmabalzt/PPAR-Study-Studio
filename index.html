@@ -1,0 +1,2361 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPAR Study Studio — Psikologi Perkembangan Anak & Remaja (PB 11–18)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Custom 3D Flashcard Flip */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY HEADER: BRAND, MODE SELECTOR, TIMER, THEME & PROGRESS      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Left: Hamburger + Brand -->
+        <div class="flex items-center gap-2.5">
+          <button id="btnToggleSidebar" aria-label="Buka Menu Modul" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-indigo-500/20">
+              Ψ
+            </div>
+            <div>
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                PPAR Study Studio
+              </h1>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+                Psikologi Perkembangan Anak & Remaja • PB 11–18 UNDIP
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center: Study Mode Switcher -->
+        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700/70 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
+          <button data-mode="kebut" class="mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>⚡</span><span>Kebut Semalam</span>
+          </button>
+          <button data-mode="jam" class="mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>🍅</span><span>Beberapa Jam</span>
+          </button>
+          <button data-mode="hari" class="mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <span>📅</span><span>Beberapa Hari</span>
+          </button>
+        </div>
+
+        <!-- Right: Interactive Timer & Theme Toggle -->
+        <div class="flex items-center gap-2 order-2 sm:order-3">
+          <!-- Timer Pill -->
+          <div class="flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800/70 px-2.5 py-1.5 rounded-xl">
+            <span id="timerLabel" class="hidden md:inline text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">SKS 45m</span>
+            <span id="timerDisplay" class="font-mono text-xs sm:text-sm font-bold text-indigo-900 dark:text-indigo-100 tabular-nums">45:00</span>
+            <button id="btnTimerToggle" title="Mulai / Jeda Timer" class="p-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <svg id="iconPlay" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              <svg id="iconPause" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+            </button>
+            <button id="btnTimerReset" title="Reset Timer" class="p-1 rounded-lg text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200/60 dark:hover:bg-indigo-800/60 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            </button>
+            <button id="btnPomodoroPhase" title="Ganti Fase Fokus / Istirahat" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300 hover:bg-amber-500/30 transition">
+              Fokus
+            </button>
+          </div>
+
+          <!-- Welcome / Guide Modal Button -->
+          <button id="btnOpenWelcome" title="Pilih Mode & Strategi Kognitif" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition text-xs font-semibold">
+            🧭
+          </button>
+
+          <!-- Dark Mode Toggle -->
+          <button id="btnThemeToggle" title="Ganti Tema Gelap/Terang" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+            <svg id="iconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"/></svg>
+            <svg id="iconMoon" class="w-4 h-4 block dark:hidden text-slate-700" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Progress Bar Strip -->
+      <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center gap-3">
+        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">Progres Studi:</span>
+        <div class="flex-1 h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="globalProgressText" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 tabular-nums whitespace-nowrap">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN LAYOUT: SIDEBAR NAVIGATION + CONTENT WORKSPACE                   -->
+  <!-- ===================================================================== -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[96px] left-0 z-30 h-screen lg:h-[calc(100vh-96px)] w-72 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
+      <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between lg:hidden">
+        <span class="font-bold text-sm">Navigasi Modul & Ulasan</span>
+        <button id="btnCloseSidebar" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">✕</button>
+      </div>
+
+      <div class="p-3 overflow-y-auto flex-1 space-y-4">
+        <!-- Special Review / Mixed Exam Button -->
+        <div>
+          <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1.5">Active Recall & Spaced Review</p>
+          <button id="navSpacedReview" class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/60 hover:bg-amber-100/80 dark:hover:bg-amber-900/40 text-amber-900 dark:text-amber-200">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-base">🧠</span>
+              <div class="truncate">
+                <div class="text-xs font-bold truncate">Kuis Ulangan & Campuran</div>
+                <div id="reviewQueueSub" class="text-[10px] opacity-80 truncate">Spaced Repetition Queue</div>
+              </div>
+            </div>
+            <span id="reviewBadgeCount" class="px-2 py-0.5 text-[11px] font-extrabold rounded-full bg-amber-500 text-white">0</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Module Groups (Grouped by Mode: All / 4 Blocks / 4 Days) -->
+        <div id="sidebarModuleList" class="space-y-3"></div>
+      </div>
+
+      <!-- Footer Stats & Reset -->
+      <div class="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+            <div id="statModulesDone" class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">0/8</div>
+            <div class="text-[10px] text-slate-500">Materi</div>
+          </div>
+          <div class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+            <div id="statCardsMastered" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400">0/32</div>
+            <div class="text-[10px] text-slate-500">Kartu</div>
+          </div>
+          <div class="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+            <div id="statQuizAvg" class="text-xs font-extrabold text-violet-600 dark:text-violet-400">0%</div>
+            <div class="text-[10px] text-slate-500">Kuis</div>
+          </div>
+        </div>
+        <button id="btnResetAll" class="w-full py-1.5 px-3 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900/50 transition">
+          Reset Semua Progres
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main id="mainWorkspace" class="flex-1 min-w-0 p-3 sm:p-6 lg:p-8 space-y-6">
+      <!-- Dynamic Content Injected by JS -->
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- WELCOME / MODE SELECTION & RESET CONFIRMATION MODALS (NO alert/confirm)-->
+  <!-- ===================================================================== -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 mb-2">
+            Sains Kognitif • Cognitive Load + Active Recall + Spaced Repetition
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+            Selamat Datang di PPAR Study Studio
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+            Pilih strategi waktu belajar sesuai sisa waktu ujianmu (PB 11 – PB 18 Psikologi UNDIP). Kamu bisa menggantinya kapan saja di bar atas.
+          </p>
+        </div>
+        <button id="btnCloseWelcome" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Option 1 -->
+        <button data-select-mode="kebut" class="welcome-mode-card text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-800/40 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-2xl mb-1.5">⚡</div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Kebut Semalam</h3>
+            <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Timer 45 Menit Intensif</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+              Memangkas beban kognitif (<em>Cognitive Load</em>): hanya menampilkan <strong>Ringkasan Inti & Jebakan Ujian</strong> paling krusial serta soal jebakan.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">Pilih Mode Ini →</span>
+        </button>
+
+        <!-- Option 2 -->
+        <button data-select-mode="jam" class="welcome-mode-card text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-800/40 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-2xl mb-1.5">🍅</div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Beberapa Jam</h3>
+            <p class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 mt-0.5">Pomodoro 25m / 5m (Target 2–4 Jam)</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+              Membagi 8 PB ke dalam <strong>4 Blok Belajar Terfokus</strong> (2 PB/blok) dengan materi lengkap + kuis evaluasi setiap blok.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">Pilih Mode Ini →</span>
+        </button>
+
+        <!-- Option 3 -->
+        <button data-select-mode="hari" class="welcome-mode-card text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 bg-slate-50/60 dark:bg-slate-800/40 transition flex flex-col justify-between gap-3">
+          <div>
+            <div class="text-2xl mb-1.5">📅</div>
+            <h3 class="font-bold text-sm text-slate-900 dark:text-white">Beberapa Hari</h3>
+            <p class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">Target 4 Hari + Spaced Repetition</p>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+              Membagi materi ke <strong>Hari 1–4</strong> dilengkapi tab <strong>Kuis Ulangan</strong> otomatis untuk kartu yang ditandai "Ulangi Nanti" & materi hari sebelumnya.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-amber-600 dark:text-amber-400">Pilih Mode Ini →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3 text-rose-600 dark:text-rose-400">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950 flex items-center justify-center text-lg font-bold">⚠️</div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Reset Seluruh Progres Belajar?</h3>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+        Semua tanda materi selesai, status hafalan flashcard, jadwal ulangan Spaced Repetition, dan skor kuis akan dikembalikan ke nol.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btnCancelReset" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Batal
+        </button>
+        <button id="btnConfirmReset" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+          Ya, Reset Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION DATA & COGNITIVE ENGINE (JAVASCRIPT)                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DATABASE MATERI LENGKAP (PB 11 - PB 18 PSIKOLOGI UNDIP)
+    // =========================================================================
+    const MODULES = [
+      {
+        id: 'pb11',
+        code: 'PB 11',
+        block: 1,
+        day: 1,
+        title: 'Perkembangan Fisik pada Masa Remaja',
+        subtitle: 'Pubertas, Hormon, Otak Remaja, Tidur, Nutrisi & Risiko Kesehatan',
+        coreSummary: [
+          '<strong>3 Tahap Remaja (Hurlock):</strong> Awal (12–15 th), Pertengahan (15–18 th), Akhir (18–21 th).',
+          '<strong>Pubertas & Kematangan Seksual:</strong> Laki-laki mengalami 8 tahap (termasuk perubahan suara), sedangkan Perempuan 6 tahap (tidak mengalami perubahan suara drastis seperti laki-laki). Lonjakan tinggi & berat badan pada kurva pertumbuhan memuncak sekitar usia 14 tahun.',
+          '<strong>Lonjakan Hormon:</strong> Testosteron meningkat <strong>18x lipat</strong> pada laki-laki (2x pada perempuan); Estradiol meningkat <strong>8x lipat</strong> pada perempuan (2x pada laki-laki).',
+          '<strong>Perkembangan Otak:</strong> Sistem limbik / <em>Amygdala</em> (pusat emosi & reaktivitas) matang lebih cepat daripada <em>Prefrontal Cortex</em> (kontrol impuls, perencanaan, pengambilan keputusan).',
+          '<strong>Pola Tidur & Melatonin:</strong> Pergeseran pelepasan hormon melatonin ke malam hari membuat remaja mengantuk lebih larut dan sulit bangun pagi.',
+          '<strong>3 Penyebab Utama Kematian Remaja:</strong> (1) Kecelakaan, (2) Bunuh diri, (3) Pembunuhan.'
+        ],
+        examTraps: [
+          'Jangan tertukar rasio hormon: Testosteron L = 18x (P = 2x), sedangkan Estradiol P = 8x (L = 2x).',
+          'Perbedaan tahapan seksual: Laki-laki = 8 tahap, Perempuan = 6 tahap (tanpa tahap perubahan suara seperti L).',
+          'Ketidakseimbangan otak: Amygdala (emosi) matang duluan, Prefrontal Cortex (kontrol rasional) belakangan — inilah dasar biologis impulsivitas remaja.'
+        ],
+        chunks: [
+          {
+            heading: '1. Pembagian Masa Remaja & Kematangan Seksual',
+            badge: 'Fondasi Biologis',
+            items: [
+              '<strong>Periodisasi Hurlock:</strong> Remaja Awal (12–15 tahun), Remaja Pertengahan (15–18 tahun), dan Remaja Akhir (18–21 tahun).',
+              '<strong>Urutan Kematangan Seksual:</strong> Laki-laki melalui <strong>8 tahap</strong> perkembangan seksual sekunder (termasuk pembesaran testis, rambut pubis, lonjakan tinggi, hingga perubahan suara). Perempuan melalui <strong>6 tahap</strong> perkembangan (tunas payudara, rambut pubis, menarche, dll.) dan tidak mengalami perubahan suara khas seperti laki-laki.',
+              '<strong>Kurva Pertumbuhan Tinggi & Berat Badan:</strong> Laju pertumbuhan pesat (<em>growth spurt</em>) tampak jelas pada grafik usia sekitar <strong>14 tahun</strong>, dengan perbedaan lintasan antara remaja laki-laki dan perempuan.',
+              '<strong>Profil Hormonal Pubertas:</strong> Hormon androgen utama (<strong>Testosteron</strong>) melonjak <strong>18x</strong> pada laki-laki (2x pada perempuan). Hormon estrogen utama (<strong>Estradiol</strong>) melonjak <strong>8x</strong> pada perempuan (2x pada laki-laki).'
+            ]
+          },
+          {
+            heading: '2. Dampak Psikologis Pubertas, Citra Tubuh & Otak Remaja',
+            badge: 'Neuro-Psikologi',
+            items: [
+              '<strong>Dampak Psikologis & Imaginary Audience:</strong> Perubahan fisik yang cepat memicu kesadaran diri berlebih (<em>self-consciousness</em>) dan keyakinan bahwa orang lain terus mengamati serta menilai penampilan fisiknya (<em>imaginary audience</em>).',
+              '<strong>Citra Tubuh (Body Image) Laki-laki vs Perempuan:</strong> Remaja perempuan umumnya lebih tidak puas dengan tubuhnya akibat peningkatan lemak tubuh selama pubertas, sedangkan remaja laki-laki cenderung lebih puas karena peningkatan massa otot.',
+              '<strong>Perkembangan Otak (Prefrontal Cortex vs Amygdala):</strong> <em>Amygdala</em> (pemrosesan emosi dan imbalan) berkembang lebih awal dibandingkan <em>Prefrontal Cortex</em> (penalaran, regulasi diri, dan pertimbangan risiko) yang terus matang hingga awal masa dewasa.'
+            ],
+            discussionNote: 'Catatan Materi (Slide Diskusi): Pada slide asli mengenai dampak Kematangan Awal vs Kematangan Akhir (Early vs Late Maturation) serta topik Zat/Obat di PB 11, materi disajikan sebagai pemantik pertanyaan diskusi kelas tanpa rincian jawaban eksplisit di dalam slide.'
+          },
+          {
+            heading: '3. Pola Tidur, Nutrisi, Gangguan Makan & Risiko Kematian',
+            badge: 'Kesehatan Remaja',
+            items: [
+              '<strong>Pola Tidur & Melatonin:</strong> Sekresi hormon <strong>melatonin</strong> bergeser lebih malam pada masa remaja (fase tidur tertunda), sehingga remaja cenderung begadang dan kurang tidur jika jadwal sekolah terlalu pagi.',
+              '<strong>Nutrisi Kunci & 4 Faktor Risiko:</strong> Kebutuhan mikronutrien penting meliputi <strong>Zat besi</strong> (mencegah anemia, terutama remaja putri), <strong>Kalsium</strong>, dan <strong>Vitamin D</strong> (puncak massa tulang). Terdapat <strong>4 faktor risiko nutrisi</strong> pada remaja (kebiasaan melewatkan makan/sarapan, konsumsi makanan cepat saji tinggi lemak/gula, diet tidak sehat demi citra tubuh, dan kurangnya aktivitas fisik/gaya hidup sedentari).',
+              '<strong>Gangguan Makan:</strong> <em>Anorexia Nervosa</em> (pembatasan makan ekstrem, ketakutan berlebih menjadi gemuk, distorsi citra tubuh) dan <em>Bulimia Nervosa</em> (siklus makan berlebihan/<em>binge</em> diikuti perilaku kompensasi seperti memuntahkan makanan atau pencahar).',
+              '<strong>Risiko Seksual & 3 Penyebab Utama Kematian:</strong> Perilaku seksual berisiko (kehamilan tidak direncanakan & IMS). Tiga penyebab utama kematian pada masa remaja adalah <strong>(1) Kecelakaan</strong>, <strong>(2) Bunuh diri</strong>, dan <strong>(3) Pembunuhan</strong>.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb11_fc1',
+            front: 'Berapa kali lipat lonjakan hormon Testosteron dan Estradiol pada remaja laki-laki vs perempuan saat pubertas?',
+            back: 'Testosteron: Laki-laki naik 18x (Perempuan 2x).\nEstradiol: Perempuan naik 8x (Laki-laki 2x).'
+          },
+          {
+            id: 'pb11_fc2',
+            front: 'Bandingkan jumlah tahap kematangan seksual laki-laki vs perempuan menurut materi PB 11!',
+            back: 'Laki-laki: 8 tahap (mencakup perubahan suara).\nPerempuan: 6 tahap (tidak mengalami perubahan suara seperti laki-laki).'
+          },
+          {
+            id: 'pb11_fc3',
+            front: 'Mengapa remaja rentan mengambil keputusan emosional/impulsif ditinjau dari struktur otak?',
+            back: 'Karena Amygdala (pusat emosi) matang lebih cepat daripada Prefrontal Cortex (pusat kontrol impuls & perencanaan).'
+          },
+          {
+            id: 'pb11_fc4',
+            front: 'Sebutkan 3 penyebab utama kematian pada masa remaja dan 3 nutrisi mikro penting di PB 11!',
+            back: '3 Penyebab Kematian: Kecelakaan, Bunuh diri, Pembunuhan.\n3 Nutrisi Mikro: Zat besi, Kalsium, Vitamin D.'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb11_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Berdasarkan materi PB 11, pernyataan yang TEPAT mengenai perbandingan lonjakan hormon pada masa pubertas adalah...',
+            options: [
+              'Testosteron meningkat 8x pada laki-laki dan Estradiol meningkat 18x pada perempuan',
+              'Testosteron meningkat 18x pada laki-laki dan Estradiol meningkat 8x pada perempuan',
+              'Testosteron dan Estradiol sama-sama meningkat 18x pada kedua jenis kelamin',
+              'Estradiol meningkat 18x pada perempuan dan 8x pada laki-laki'
+            ],
+            answer: 1,
+            explanation: 'Pada masa pubertas, Testosteron melonjak 18x lipat pada laki-laki (2x pada perempuan), sedangkan Estradiol melonjak 8x lipat pada perempuan (2x pada laki-laki).'
+          },
+          {
+            id: 'pb11_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Mengapa remaja sering mengalami pergeseran waktu tidur sehingga baru mengantuk larut malam?',
+            options: [
+              'Penurunan drastis kadar kortisol di sore hari',
+              'Pergeseran waktu pelepasan hormon melatonin ke malam hari',
+              'Pematangan Prefrontal Cortex yang terlalu cepat',
+              'Defisiensi kalsium dan vitamin D akut'
+            ],
+            answer: 1,
+            explanation: 'Pada masa remaja terjadi pergeseran ritme sirkadian di mana hormon melatonin dilepaskan lebih larut pada malam hari.'
+          },
+          {
+            id: 'pb11_q3',
+            type: 'short',
+            isCore: true,
+            question: 'Sebutkan bagian otak yang berfungsi sebagai pusat kontrol impuls dan perencanaan yang matangnya lebih lambat dibandingkan Amygdala! (Gunakan istilah bahasa Inggris sesuai materi)',
+            keywords: ['prefrontal', 'cortex', 'pfc'],
+            sampleAnswer: 'Prefrontal Cortex',
+            explanation: 'Prefrontal Cortex berkembang lebih lambat daripada Amygdala (sistem limbik), menjelaskan mengapa remaja lebih reaktif secara emosional.'
+          },
+          {
+            id: 'pb11_q4',
+            type: 'mcq',
+            isCore: false,
+            question: 'Manakah urutan 3 penyebab utama kematian pada masa remaja menurut PB 11?',
+            options: [
+              'Penyakit jantung, kecelakaan, dan gangguan makan',
+              'Kecelakaan, bunuh diri, dan pembunuhan',
+              'Infeksi saluran napas, bunuh diri, dan overdosis',
+              'Pembunuhan, kecelakaan, dan kelainan bawaan'
+            ],
+            answer: 1,
+            explanation: 'Tiga penyebab utama kematian pada remaja adalah kecelakaan, bunuh diri, dan pembunuhan.'
+          }
+        ]
+      },
+      {
+        id: 'pb12',
+        code: 'PB 12',
+        block: 1,
+        day: 1,
+        title: 'Perkembangan Kognitif pada Masa Remaja',
+        subtitle: 'Piaget Operasional Formal, Vygotsky, Egosentrisme Remaja & Dual-Process Model',
+        coreSummary: [
+          '<strong>4 Tahap Kognitif Piaget:</strong> Sensorimotor (0–2 th), Praoperasi (2–7 th), Operasi Konkret (7–11 th), <strong>Operasi Formal (11 th – dewasa)</strong>.',
+          '<strong>Ciri Operasional Formal:</strong> Berpikir abstrak, logis/idealis, dan penalaran <em>hipotetis-deduktif</em> (merumuskan hipotesis & mengujinya secara sistematis).',
+          '<strong>Sosiokultural Vygotsky:</strong> <em>Zone of Proximal Development (ZPD)</em>, <em>Assisted discovery</em>, <em>Scaffolding</em> (dukungan bertahap), dan <em>Peer collaboration</em>.',
+          '<strong>4 Bentuk Egosentrisme Remaja (Elkind):</strong> <em>Imaginary audience</em> (merasa jadi pusat perhatian), <em>Personal fable</em> (merasa unik & kebal risiko), <em>Pseudostupidity</em> (terlalu rumit memikirkan hal sederhana), dan <em>Apparent hypocrisy</em> (standar ganda antara idealisme dan perilaku).',
+          '<strong>Dual-Process Model Pengambilan Keputusan:</strong> Sistem <strong>Analitis</strong> (logis, mendalam, butuh usaha) vs Sistem <strong>Pengalaman / Eksperiensial</strong> (cepat, intuitif, dipengaruhi emosi/heuristik).'
+        ],
+        examTraps: [
+          'Bedakan 4 jenis egosentrisme remaja: Imaginary audience (ditonton semua orang), Personal fable ("tidak mungkin terjadi padaku"), Pseudostupidity (overthinking masalah sepele), Apparent hypocrisy (protes aturan tapi melanggar sendiri).',
+          'Dalam Dual-Process Model, remaja sering kali tetap mengambil risiko bukan karena tidak tahu bahayanya secara analitis, melainkan karena sistem pengalaman/emosional mendominasi dalam situasi sosial.'
+        ],
+        chunks: [
+          {
+            heading: '1. Teori Piaget (Operasional Formal) & Sosiokultural Vygotsky',
+            badge: 'Konstruktivisme',
+            items: [
+              '<strong>4 Tahap Perkembangan Kognitif Piaget:</strong> (1) Sensorimotor (0–2 tahun), (2) Praoperasi (2–7 tahun), (3) Operasi Konkret (7–11 tahun), dan (4) <strong>Operasi Formal (11 tahun – dewasa)</strong>.',
+              '<strong>Karakteristik Operasional Formal:</strong> Kemampuan berpikir abstrak (tidak lagi terikat objek nyata), berpikir idealis tentang kemungkinan masa depan, serta <strong>penalaran hipotetis-deduktif</strong> (menyusun hipotesis dan menarik deduksi logis).',
+              '<strong>Perspektif Sosiokultural Vygotsky:</strong> Perkembangan kognitif dibangun melalui interaksi sosial: <strong>ZPD</strong> (jarak antara kemampuan mandiri dan kemampuan dengan bantuan), <strong>Assisted discovery</strong> (penemuan terbimbing), <strong>Scaffolding</strong> (penyesuaian tingkat dukungan), dan <strong>Peer collaboration</strong> (kolaborasi teman sebaya).'
+            ]
+          },
+          {
+            heading: '2. Egosentrisme Remaja (4 Manifestasi Utama)',
+            badge: 'Konsep Kunci Ujian',
+            items: [
+              '<strong>Imaginary Audience (Penonton Imajiner):</strong> Keyakinan remaja bahwa orang lain sama terobsesinya dengan penampilan dan perilaku mereka seperti diri mereka sendiri (merasa selalu berada di atas panggung).',
+              '<strong>Personal Fable (Dongeng Pribadi):</strong> Perasaan bahwa pengalaman dirinya sangat unik sehingga tidak ada orang lain yang mengerti, disertai ilusi kekebalan (<em>invulnerability</em>: "bahaya itu hanya menimpa orang lain, bukan aku").',
+              '<strong>Pseudostupidity (Kebodohan Semu):</strong> Kecenderungan remaja memproses masalah sederhana dengan cara yang terlalu kompleks dan berbelit-belit sehingga justru tampak keliru atau tidak praktis.',
+              '<strong>Apparent Hypocrisy (Kemunafikan Semu):</strong> Kesenjangan antara idealisme moral tinggi yang disuarakan remaja dengan perilaku nyata mereka sehari-hari (misalnya menuntut keadilan tapi bersikap tidak adil).'
+            ]
+          },
+          {
+            heading: '3. Pemrosesan Informasi, Dual-Process Model & Tabel Pengaruh Pendidikan',
+            badge: 'Kognisi & Pendidikan',
+            items: [
+              '<strong>Pemrosesan Informasi & Fungsi Eksekutif:</strong> Peningkatan kapasitas memori kerja, kecepatan pemrosesan, perhatian selektif/terbagi, serta metakognisi (berpikir tentang cara berpikir).',
+              '<strong>Pengambilan Keputusan & Dual-Process Model:</strong> Dua sistem kognitif bersaing dalam pengambilan keputusan: <strong>Sistem Analitis</strong> (pertimbangan rasional, berbasis bukti, lambat) vs <strong>Sistem Pengalaman</strong> (intuitif, otomatis, emosional, cepat).',
+              '<strong>Berpikir Kritis:</strong> Kemampuan mengevaluasi argumen, mendeteksi bias, dan mempertanyakan asumsi secara reflektif.',
+              '<strong>Tabel Pengaruh Pendidikan terhadap Perkembangan Kognitif:</strong><br>• <em>Tanpa pendidikan:</em> Potensi penalaran formal kurang terstimulasi secara optimal.<br>• <em>Sesuai kapasitas:</em> Mendorong penguasaan berpikir abstrak, kritis, dan pemecahan masalah secara sehat.<br>• <em>Melebihi kapasitas:</em> Menimbulkan beban kognitif berlebih, stres akademik, dan pemahaman hafalan dangkal tanpa penguasaan konsep.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb12_fc1',
+            front: 'Apa perbedaan Imaginary Audience dan Personal Fable dalam egosentrisme remaja?',
+            back: 'Imaginary Audience: Merasa selalu diperhatikan/dinilai orang lain.\nPersonal Fable: Merasa dirinya unik dan kebal dari risiko/bahaya.'
+          },
+          {
+            id: 'pb12_fc2',
+            front: 'Jelaskan maksud Pseudostupidity dan Apparent Hypocrisy!',
+            back: 'Pseudostupidity: Membuat masalah sederhana menjadi terlalu rumit (overthinking).\nApparent Hypocrisy: Menjunjung idealisme tinggi tetapi perilaku nyatanya bertentangan.'
+          },
+          {
+            id: 'pb12_fc3',
+            front: 'Sebutkan 4 konsep utama Vygotsky yang dibahas di PB 12!',
+            back: '1. Zone of Proximal Development (ZPD)\n2. Assisted discovery\n3. Scaffolding\n4. Peer collaboration'
+          },
+          {
+            id: 'pb12_fc4',
+            front: 'Apa dua jalur pemrosesan dalam Dual-Process Model pengambilan keputusan remaja?',
+            back: '1. Sistem Analitis (logis, reflektif, lambat).\n2. Sistem Pengalaman / Eksperiensial (intuitif, emosional, cepat).'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb12_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Seorang remaja mengendarai motor dengan kecepatan tinggi tanpa helm karena merasa "kecelakaan hanya terjadi pada orang lain, tidak mungkin padaku". Fenomena egosentrisme remaja ini disebut...',
+            options: [
+              'Imaginary audience',
+              'Personal fable',
+              'Pseudostupidity',
+              'Apparent hypocrisy'
+            ],
+            answer: 1,
+            explanation: 'Personal fable mencakup keyakinan bahwa diri sendiri unik dan kebal dari risiko (invulnerability).'
+          },
+          {
+            id: 'pb12_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Menurut tabel pengaruh pendidikan di PB 12, apa dampak jika tuntutan pendidikan diberikan MELEBIHI kapasitas kognitif remaja?',
+            options: [
+              'Mempercepat transisi dari operasi konkret ke formal secara permanen',
+              'Menimbulkan beban berlebih, stres, dan pemahaman dangkal',
+              'Menghilangkan egosentrisme remaja secara total',
+              'Meningkatkan peer collaboration secara otomatis'
+            ],
+            answer: 1,
+            explanation: 'Pendidikan yang melebihi kapasitas memicu beban kognitif berlebih dan menghambat pemahaman bermakna.'
+          },
+          {
+            id: 'pb12_q3',
+            type: 'short',
+            isCore: true,
+            question: 'Istilah egosentrisme remaja ketika seseorang memperumit masalah sederhana sehingga tampak melakukan kesalahan konyol disebut...',
+            keywords: ['pseudostupidity', 'pseudo stupidity'],
+            sampleAnswer: 'Pseudostupidity',
+            explanation: 'Pseudostupidity terjadi karena kemampuan berpikir abstrak yang baru berkembang membuat remaja memikirkan terlalu banyak kemungkinan untuk hal sederhana.'
+          },
+          {
+            id: 'pb12_q4',
+            type: 'mcq',
+            isCore: false,
+            question: 'Pada usia berapa tahap Operasi Formal Piaget dimulai menurut PB 12?',
+            options: [
+              '2 – 7 tahun',
+              '7 – 11 tahun',
+              '11 tahun – dewasa',
+              '15 – 21 tahun'
+            ],
+            answer: 2,
+            explanation: 'Empat tahap Piaget: Sensorimotor (0–2), Praoperasi (2–7), Operasi Konkret (7–11), dan Operasi Formal (11 tahun – dewasa).'
+          }
+        ]
+      },
+      {
+        id: 'pb13',
+        code: 'PB 13',
+        block: 2,
+        day: 2,
+        title: 'Perkembangan Sosioemosi pada Masa Remaja',
+        subtitle: 'Harga Diri, Narsisme, Identitas Erikson & Marcia, SDT & Kasus Naya',
+        coreSummary: [
+          '<strong>Penghargaan Diri (Self-Esteem):</strong> Cenderung menurun pada masa remaja (terutama pada <strong>perempuan</strong>) akibat perubahan fisik dan perbandingan sosial.',
+          '<strong>Narsisme Remaja:</strong> Ditandai oleh 3 aspek: <em>Self-centered</em> (berpusat pada diri), <em>Self-concerned</em> (terobsesi pada citra/kepentingan diri), dan <em>Self-congratulatory</em> (membanggakan diri berlebihan).',
+          '<strong>Erikson & Marcia:</strong> Tahap ke-5 Erikson: <em>Identity vs Identity Confusion</em> (10–20 th) dengan masa jeda <em>Moratorium psikososial</em>. James Marcia membagi 4 status identitas berdasarkan ada/tidaknya <strong>Krisis (Eksplorasi)</strong> dan <strong>Komitmen</strong>: <em>Difusi</em> (-/-), <em>Penyitaan/Foreclosure</em> (-/+), <em>Moratorium</em> (+/-), <em>Pencapaian/Achievement</em> (+/+), serta siklus dinamis <strong>MAMA</strong> (Moratorium–Achievement–Moratorium–Achievement).',
+          '<strong>Kontrol Diri 3 Tahap:</strong> Impulsif (10–13 th) → Eksplorasi (14–16 th) → Penguatan kontrol (17–20 th).',
+          '<strong>Agama & SDT:</strong> Remaja yang aktif dalam kegiatan keagamaan memiliki kemungkinan <strong>3x lipat</strong> terlibat dalam aktivitas positif/pengabdian. <em>Self-Determination Theory</em> (Deci & Ryan): <strong>Otonomi, Kompetensi, Keterhubungan</strong>.'
+        ],
+        examTraps: [
+          'Hafalkan matriks Marcia: Foreclosure = Komitmen ADA tapi TANPA Krisis/Eksplorasi (ikut pilihan orang tua). Moratorium = Krisis ADA tapi Komitmen BELUM.',
+          'Siklus MAMA bukan regresi permanen, melainkan dinamika alami identitas sepanjang hidup (Moratorium ↔ Achievement).',
+          '3 tahap usia Kontrol Diri: 10–13 (Impulsif), 14–16 (Eksplorasi), 17–20 (Penguatan kontrol).'
+        ],
+        chunks: [
+          {
+            heading: '1. Penghargaan Diri, Narsisme & 10 Domain Identitas',
+            badge: 'Konsep Diri',
+            items: [
+              '<strong>Penghargaan Diri (Self-Esteem):</strong> Menurun saat transisi ke masa remaja, khususnya lebih tajam pada remaja <strong>perempuan</strong>.',
+              '<strong>Narsisme:</strong> Kecenderungan memandang diri superior yang mencakup 3 ciri: <strong>Self-centered</strong>, <strong>Self-concerned</strong>, dan <strong>Self-congratulatory</strong>.',
+              '<strong>10 Domain Identitas Remaja:</strong> Identitas mencakup berbagai ranah kehidupan: (1) Karier/pekerjaan, (2) Politik, (3) Agama/spiritualitas, (4) Relasi/hubungan, (5) Pencapaian/intelektual, (6) Seksual, (7) Budaya/etnis, (8) Minat/hobi, (9) Kepribadian, dan (10) Identitas fisik.'
+            ]
+          },
+          {
+            heading: '2. Erikson (8 Tahap) & 4 Status Identitas James Marcia + Siklus MAMA',
+            badge: 'Teori Utama',
+            items: [
+              '<strong>Erik Erikson (8 Tahap Psikososial):</strong> Fokus utama remaja adalah tahap ke-5: <strong>Identity vs Identity Confusion (usia 10–20 tahun)</strong>. Masyarakat memberikan <strong>Moratorium psikososial</strong>, yakni masa jeda bebas tanggung jawab dewasa penuh agar remaja bereksplorasi.',
+              '<strong>4 Status Identitas James Marcia:</strong><br>• <strong>Identity Diffusion (Difusi):</strong> Tidak ada krisis/eksplorasi, tidak ada komitmen.<br>• <strong>Identity Foreclosure (Penyitaan):</strong> Ada komitmen, tetapi <em>tanpa</em> krisis/eksplorasi mandiri (mengadopsi nilai/pilihan orang tua begitu saja).<br>• <strong>Identity Moratorium:</strong> Sedang berada di tengah krisis/eksplorasi aktif, namun komitmen belum terbentuk jelas.<br>• <strong>Identity Achievement (Pencapaian):</strong> Telah melewati krisis/eksplorasi dan menetapkan komitmen pribadi.',
+              '<strong>Siklus MAMA:</strong> Identitas tidak berhenti sekali jadi; remaja hingga dewasa sering mengalami siklus <em>Moratorium – Achievement – Moratorium – Achievement</em> saat menghadapi perubahan peran hidup.'
+            ]
+          },
+          {
+            heading: '3. Regulasi Emosi, Kontrol Diri, Agama, SDT & Studi Kasus Naya',
+            badge: 'Aplikasi & Kasus',
+            items: [
+              '<strong>Dukungan Lingkungan & Media Sosial:</strong> Identitas dipengaruhi oleh keluarga, sekolah, teman sebaya, dan masyarakat. Media sosial memperluas perbandingan sosial sekaligus ruang ekspresi diri.',
+              '<strong>Regulasi Emosi (4 Tahap) & Kontrol Diri (3 Tahap):</strong> Regulasi emosi berkembang melalui 4 tahap bertingkat (kesadaran emosi, pemahaman pemicu, strategi pengelolaan kognitif/perilaku, dan evaluasi adaptif). Kontrol diri terbagi 3 tahap usia: <strong>Impulsif (10–13 th)</strong>, <strong>Eksplorasi (14–16 th)</strong>, dan <strong>Penguatan kontrol (17–20 th)</strong>.',
+              '<strong>Peran Agama:</strong> Remaja yang aktif dalam aktivitas keagamaan tercatat <strong>3x lipat</strong> lebih mungkin terlibat dalam aktivitas positif dan pelayanan masyarakat.',
+              '<strong>Self-Determination Theory (Deci & Ryan):</strong> Motivasi intrinsik dan kesejahteraan remaja ditopang oleh pemenuhan 3 kebutuhan psikologis dasar: <strong>Otonomi</strong> (merasa punya pilihan), <strong>Kompetensi</strong> (merasa mampu), dan <strong>Keterhubungan / Relatedness</strong> (merasa diterima dan terhubung).',
+              '<strong>Studi Kasus Naya:</strong> Mengilustrasikan pergulatan pencarian identitas, perbandingan sosial, dan kebutuhan dukungan otonomi/keterhubungan pada remaja dalam menentukan arah diri.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb13_fc1',
+            front: 'Bandingkan 4 Status Identitas James Marcia berdasarkan Krisis dan Komitmen!',
+            back: '• Difusi: Krisis (-), Komitmen (-)\n• Foreclosure (Penyitaan): Krisis (-), Komitmen (+)\n• Moratorium: Krisis (+), Komitmen (-)\n• Achievement (Pencapaian): Krisis (+), Komitmen (+)'
+          },
+          {
+            id: 'pb13_fc2',
+            front: 'Sebutkan 3 tahap perkembangan Kontrol Diri remaja beserta rentang usianya!',
+            back: '1. Impulsif (10–13 tahun)\n2. Eksplorasi (14–16 tahun)\n3. Penguatan kontrol (17–20 tahun)'
+          },
+          {
+            id: 'pb13_fc3',
+            front: 'Apa 3 kebutuhan psikologis dasar dalam Self-Determination Theory (Deci & Ryan)?',
+            back: '1. Otonomi (Autonomy)\n2. Kompetensi (Competence)\n3. Keterhubungan (Relatedness)'
+          },
+          {
+            id: 'pb13_fc4',
+            front: 'Apa 3 ciri Narsisme remaja yang disebutkan di PB 13?',
+            back: 'Self-centered, Self-concerned, dan Self-congratulatory.'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb13_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Rafi langsung memilih jurusan kuliah yang ditentukan ayahnya tanpa pernah mengeksplorasi minat lain atau mempertanyakan pilihan tersebut. Menurut James Marcia, status identitas Rafi adalah...',
+            options: [
+              'Identity Diffusion',
+              'Identity Foreclosure (Penyitaan)',
+              'Identity Moratorium',
+              'Identity Achievement'
+            ],
+            answer: 1,
+            explanation: 'Identity Foreclosure terjadi ketika seseorang sudah memiliki komitmen tetapi tanpa melalui proses krisis/eksplorasi mandiri.'
+          },
+          {
+            id: 'pb13_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Urutan 3 tahap perkembangan kontrol diri remaja menurut PB 13 adalah...',
+            options: [
+              'Eksplorasi (10–13) → Impulsif (14–16) → Penguatan kontrol (17–20)',
+              'Impulsif (10–13) → Eksplorasi (14–16) → Penguatan kontrol (17–20)',
+              'Penguatan kontrol (10–13) → Impulsif (14–16) → Eksplorasi (17–20)',
+              'Impulsif (12–14) → Moratorium (15–17) → Komitmen (18–21)'
+            ],
+            answer: 1,
+            explanation: 'Kontrol diri remaja bergerak dari tahap Impulsif (10–13 th), Eksplorasi (14–16 th), hingga Penguatan kontrol (17–20 th).'
+          },
+          {
+            id: 'pb13_q3',
+            type: 'short',
+            isCore: true,
+            question: 'Singkatan 4 huruf yang menggambarkan siklus dinamis perubahan status identitas dari eksplorasi ke pencapaian dan kembali bereksplorasi adalah siklus...',
+            keywords: ['mama'],
+            sampleAnswer: 'MAMA (Moratorium-Achievement-Moratorium-Achievement)',
+            explanation: 'Siklus MAMA menunjukkan bahwa pembentukan identitas bersifat dinamis sepanjang rentang kehidupan.'
+          },
+          {
+            id: 'pb13_q4',
+            type: 'mcq',
+            isCore: false,
+            question: 'Berapa kali lipat kecenderungan remaja yang aktif dalam kegiatan agama untuk terlibat dalam aktivitas positif?',
+            options: [
+              '2x lipat',
+              '3x lipat',
+              '5x lipat',
+              '10x lipat'
+            ],
+            answer: 1,
+            explanation: 'Materi PB 13 mencatat remaja yang aktif beragama memiliki kemungkinan 3x lipat lebih besar terlibat dalam aktivitas positif.'
+          }
+        ]
+      },
+      {
+        id: 'pb14',
+        code: 'PB 14',
+        block: 2,
+        day: 2,
+        title: 'Remaja dan Keluarga',
+        subtitle: '4 Pilar Relasi Orang Tua-Remaja, Teori Autonomi & Kasus Dimas',
+        coreSummary: [
+          '<strong>4 Pilar Relasi Orang Tua–Remaja:</strong> (1) Pengawasan, (2) Otonomi, (3) Kelekatan, dan (4) Konflik.',
+          '<strong>Pengawasan Orang Tua (4 Aspek):</strong> Mengetahui di mana remaja berada, dengan siapa ia bergaul, aktivitas apa yang dilakukan, serta membangun keterbukaan komunikasi dua arah (<em>adolescent disclosure</em>).',
+          '<strong>Dorongan Otonomi & Perbedaan Gender:</strong> Remaja berjuang mencapai kemandirian emosional dan perilaku; secara budaya/pengasuhan, remaja <strong>laki-laki cenderung lebih diberi otonomi</strong> dibandingkan perempuan.',
+          '<strong>Kelekatan (Attachment):</strong> Kelekatan aman (<em>secure attachment</em>) berfungsi sebagai basis aman yang menurunkan risiko kenakalan remaja dan masalah internalisasi.',
+          '<strong>Konflik Sehari-hari:</strong> Memuncak pada remaja awal/pertengahan soal hal sepele sehari-hari, lalu <strong>menurun pada usia 17–20 tahun</strong>. Konflik dalam batas wajar justru berdampak <strong>positif untuk melatih kemandirian</strong> dan negosiasi.',
+          '<strong>Teori Autonomi dalam Relasi Keluarga:</strong> Otonomi sehat tercapai lewat kombinasi 3 hal: <em>Dukungan otonomi</em>, <em>Batasan jelas</em>, dan <em>Kelekatan aman</em>.'
+        ],
+        examTraps: [
+          'Konflik orang tua–remaja TIDAK selalu buruk: konflik sehari-hari yang moderat justru positif untuk membangun kemandirian, dan intensitasnya menurun saat usia 17–20 tahun.',
+          'Otonomi remaja bukan berarti memutus hubungan dengan orang tua (detachment), melainkan tetap terhubung melalui kelekatan aman disertai batasan yang jelas.'
+        ],
+        chunks: [
+          {
+            heading: '1. Empat Pilar Relasi Orang Tua–Remaja',
+            badge: 'Struktur Keluarga',
+            items: [
+              '<strong>1. Pengawasan (Parental Monitoring):</strong> Mencakup <strong>4 aspek utama</strong>: pengetahuan orang tua tentang keberadaan remaja, teman sepergaulan, aktivitas yang dilakukan, serta suasana komunikasi yang mendorong remaja bercerita secara sukarela.',
+              '<strong>2. Otonomi (Autonomy):</strong> Dorongan remaja untuk mengatur diri sendiri. Terdapat <strong>perbedaan gender</strong> di mana orang tua cenderung memberikan otonomi lebih awal dan lebih luas kepada anak <strong>laki-laki</strong> dibandingkan anak perempuan.',
+              '<strong>3. Kelekatan (Attachment):</strong> Kelekatan aman menjadi pelindung penting terhadap perilaku berisiko, agresi, dan kenakalan remaja.',
+              '<strong>4. Konflik Orang Tua–Remaja:</strong> Umumnya berkaitan dengan isu keseharian (jam pulang, kerapian, gawai, teman). Konflik ini meningkat di awal remaja, <strong>menurun pada usia 17–20 tahun</strong>, dan berperan <strong>positif dalam mendorong transisi menuju kemandirian</strong>.'
+            ]
+          },
+          {
+            heading: '2. Teori Autonomi dalam Relasi Keluarga & Studi Kasus Dimas',
+            badge: 'Dinamika & Kasus',
+            items: [
+              '<strong>3 Komponen Teori Autonomi Keluarga:</strong> Pengembangan kemandirian remaja optimal apabila keluarga memadukan: (1) <strong>Dukungan otonomi</strong> (menghargai pendapat & pilihan remaja), (2) <strong>Batasan jelas</strong> (aturan konsisten dan rasional), dan (3) <strong>Kelekatan aman</strong> (kehangatan emosional).',
+              '<strong>Studi Kasus Dimas ("Jam Pulang, Jam Perang?"):</strong> Menggambarkan ketegangan klasik antara kebutuhan remaja akan otonomi sosial dengan kekhawatiran dan aturan pengawasan orang tua. Penyelesaiannya menuntut negosiasi batasan jelas tanpa memutus kelekatan aman.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb14_fc1',
+            front: 'Sebutkan 4 pilar utama relasi Orang Tua dan Remaja di PB 14!',
+            back: '1. Pengawasan\n2. Otonomi\n3. Kelekatan\n4. Konflik'
+          },
+          {
+            id: 'pb14_fc2',
+            front: 'Bagaimana tren konflik sehari-hari orang tua–remaja pada usia 17–20 tahun dan apa fungsi positifnya?',
+            back: 'Konflik sehari-hari menurun pada usia 17–20 tahun. Dalam kadar moderat, konflik berfungsi positif untuk melatih kemandirian dan negosiasi peran.'
+          },
+          {
+            id: 'pb14_fc3',
+            front: 'Apa 3 pilar Teori Autonomi dalam Relasi Keluarga?',
+            back: '1. Dukungan otonomi\n2. Batasan jelas\n3. Kelekatan aman'
+          },
+          {
+            id: 'pb14_fc4',
+            front: 'Bagaimana perbedaan gender dalam pemberian otonomi orang tua pada remaja?',
+            back: 'Remaja laki-laki cenderung lebih diberi otonomi dibandingkan remaja perempuan.'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb14_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Manakah pernyataan yang BENAR mengenai konflik sehari-hari antara orang tua dan remaja menurut PB 14?',
+            options: [
+              'Konflik selalu menandakan kegagalan pola asuh dan memuncak di usia 20 tahun',
+              'Konflik sehari-hari menurun di usia 17–20 tahun dan berdampak positif untuk melatih kemandirian',
+              'Konflik hanya terjadi pada keluarga dengan kelekatan tidak aman',
+              'Remaja perempuan selalu mendapat otonomi jauh lebih besar sehingga bebas konflik'
+            ],
+            answer: 1,
+            explanation: 'Konflik sehari-hari menurun pada usia 17–20 tahun dan dalam batas wajar berfungsi positif membantu remaja mengembangkan kemandirian.'
+          },
+          {
+            id: 'pb14_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Tiga elemen dalam Teori Autonomi dalam Relasi Keluarga adalah...',
+            options: [
+              'Otoritas mutlak, hukuman fisik, dan jarak emosional',
+              'Dukungan otonomi, batasan jelas, dan kelekatan aman',
+              'Kebebasan penuh, tanpa aturan, dan konformitas teman',
+              'Pengawasan ketat, kritik terbuka, dan ketergantungan finansial'
+            ],
+            answer: 1,
+            explanation: 'Otonomi sehat dibangun melalui dukungan otonomi, batasan yang jelas, serta kelekatan aman.'
+          },
+          {
+            id: 'pb14_q3',
+            type: 'short',
+            isCore: false,
+            question: 'Judul studi kasus di PB 14 yang membahas konflik aturan pulang malam pada remaja bernama Dimas adalah "Jam Pulang, Jam ...?"',
+            keywords: ['perang'],
+            sampleAnswer: 'Perang ("Jam Pulang, Jam Perang?")',
+            explanation: 'Studi kasus Dimas bertajuk "Jam Pulang, Jam Perang?" yang mengkaji negosiasi pengawasan dan otonomi.'
+          }
+        ]
+      },
+      {
+        id: 'pb15',
+        code: 'PB 15',
+        block: 3,
+        day: 3,
+        title: 'Teman Sebaya dan Relasi Romantis',
+        subtitle: 'Clique vs Crowd, 3 Tahap Relasi Romantis & Model Kerentanan-Stres',
+        coreSummary: [
+          '<strong>Sahabat, Intimasi & Gosip:</strong> Persahabatan remaja ditandai peningkatan keterbukaan diri (<em>intimacy</em>); gosip berfungsi mempererat ikatan kelompok sekaligus menegakkan norma sosial.',
+          '<strong>Tekanan & Konformitas Sebaya:</strong> Memuncak pada remaja awal/pertengahan; remaja menyesuaikan perilaku agar diterima kelompok.',
+          '<strong>Clique vs Crowd:</strong> <strong>Clique</strong> adalah kelompok kecil akrab (<strong>4–5 orang</strong>) yang sering beraktivitas bersama; <strong>Crowd</strong> adalah kelompok lebih besar yang terbentuk berdasarkan <strong>reputasi/status</strong> (misal: atlet, kutu buku, populer).',
+          '<strong>3 Tahap Relasi Romantis (Connolly & McIsaac):</strong><br>1. <strong>Usia 11–13 th:</strong> Afiliasi & atraksi romantis (ketertarikan awal dalam konteks teman sebaya).<br>2. <strong>Usia 14–16 th:</strong> Eksplorasi relasi romantis (<em>casual dating</em> & <em>group dating</em> / kencan berkelompok).<br>3. <strong>Usia 17–19 th:</strong> Konsolidasi ikatan romantis diadik yang serius & bertahan lama (<strong>≥ 1 tahun</strong>).',
+          '<strong>Model Kerentanan–Stres (Vulnerability–Stress Model):</strong> Dinamika kerentanan psikologis dalam relasi romantis dipengaruhi interaksi 3 faktor: <strong>Pemicu (stresor), Kerentanan (faktor risiko internal), dan Pelindung (faktor protektif)</strong>.'
+        ],
+        examTraps: [
+          'Jangan tertukar Clique vs Crowd: Clique = 4–5 orang + aktivitas bersama; Crowd = kelompok besar + reputasi/stereotip.',
+          'Hafalkan usia & ciri 3 tahap Connolly & McIsaac: 11–13 (afiliasi/atraksi), 14–16 (casual/group dating), 17–19 (konsolidasi diadik ≥ 1 tahun).'
+        ],
+        chunks: [
+          {
+            heading: '1. Persahabatan, Konformitas, Clique vs Crowd',
+            badge: 'Relasi Teman Sebaya',
+            items: [
+              '<strong>Sahabat, Intimasi & Gosip:</strong> Kedekatan emosional dengan sahabat menjadi sumber dukungan utama. Gosip tidak sekadar obrolan, melainkan mekanisme berbagi informasi norma kelompok dan mempererat solidaritas.',
+              '<strong>Tekanan & Konformitas Kawan Sebaya:</strong> Kecenderungan mengikuti norma teman sebaya meningkat saat remaja merasa tidak aman atau ingin diterima dalam struktur sosial sekolah.',
+              '<strong>Perbedaan Clique dan Crowd:</strong><br>• <strong>Clique:</strong> Kelompok kecil intim beranggotakan sekitar <strong>4–5 orang</strong> dengan minat dan aktivitas bersama yang intens.<br>• <strong>Crowd:</strong> Kelompok sosial yang jauh lebih besar, tidak selalu akrab secara personal, tetapi dikategorikan berdasarkan <strong>reputasi atau status</strong> sosial.'
+            ]
+          },
+          {
+            heading: '2. Relasi Romantis (Connolly & McIsaac), Budaya, Kerentanan-Stres & Kasus Alya',
+            badge: 'Relasi Romantis',
+            items: [
+              '<strong>3 Tahap Relasi Romantis (Connolly & McIsaac):</strong><br>• <strong>Tahap 1 (11–13 tahun):</strong> <em>Afiliasi dan atraksi</em> — mulai muncul ketertarikan romantis dan interaksi lintas gender dalam kelompok.<br>• <strong>Tahap 2 (14–16 tahun):</strong> <em>Eksplorasi</em> — ditandai dengan <strong>casual dating</strong> (pacaran santai/singkat) dan <strong>group dating</strong> (kencan bersama kelompok teman).<br>• <strong>Tahap 3 (17–19 tahun):</strong> <em>Konsolidasi</em> — terbentuk ikatan romantis <strong>diadik</strong> (berpasangan eksklusif) yang intim dan bertahan <strong>≥ 1 tahun</strong>.',
+              '<strong>Agama, Budaya & Pacaran:</strong> Norma agama dan nilai budaya sangat menentukan batasan, bentuk, serta penerimaan sosial terhadap pacaran pada remaja.',
+              '<strong>Model Kerentanan–Stres:</strong> Menjelaskan mengapa stresor relasi (seperti putus cinta atau konflik) memicu depresi pada sebagian remaja, bergantung pada interaksi antara <strong>Pemicu</strong>, <strong>Kerentanan</strong>, dan <strong>Faktor Pelindung</strong>.',
+              '<strong>Studi Kasus Alya:</strong> Menggambarkan dinamika relasi romantis remaja, tekanan teman sebaya, kerentanan emosional, serta peran faktor pelindung.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb15_fc1',
+            front: 'Apa perbedaan mendasar antara Clique dan Crowd pada kelompok sebaya remaja?',
+            back: 'Clique: Kelompok kecil akrab (4–5 orang) yang sering beraktivitas bersama.\nCrowd: Kelompok lebih besar yang dikategorikan berdasarkan reputasi atau status sosial.'
+          },
+          {
+            id: 'pb15_fc2',
+            front: 'Sebutkan 3 tahap perkembangan relasi romantis menurut Connolly & McIsaac beserta usianya!',
+            back: '1. 11–13 th: Afiliasi & atraksi\n2. 14–16 th: Eksplorasi (casual & group dating)\n3. 17–19 th: Konsolidasi ikatan diadik serius (≥ 1 tahun)'
+          },
+          {
+            id: 'pb15_fc3',
+            front: 'Sebutkan 3 komponen utama dalam Model Kerentanan–Stres di PB 15!',
+            back: '1. Pemicu (Stresor)\n2. Kerentanan (Vulnerability)\n3. Pelindung (Protective factors)'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb15_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Kelompok teman sebaya remaja yang beranggotakan 4–5 orang akrab dan rutin melakukan aktivitas bersama disebut...',
+            options: [
+              'Crowd',
+              'Clique',
+              'Diadik',
+              'Konformitas'
+            ],
+            answer: 1,
+            explanation: 'Clique adalah kelompok kecil akrab (4–5 orang) berbasis aktivitas bersama, sedangkan Crowd lebih besar dan berbasis reputasi/status.'
+          },
+          {
+            id: 'pb15_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Menurut Connolly & McIsaac, karakteristik relasi romantis remaja usia 14–16 tahun adalah...',
+            options: [
+              'Afiliasi dan atraksi awal tanpa interaksi langsung',
+              'Eksplorasi berupa casual dating dan group dating',
+              'Konsolidasi ikatan diadik yang selalu bertahan lebih dari 5 tahun',
+              'Penolakan total terhadap kelompok teman sebaya'
+            ],
+            answer: 1,
+            explanation: 'Usia 14–16 tahun merupakan fase eksplorasi yang ditandai casual dating dan group dating.'
+          },
+          {
+            id: 'pb15_q3',
+            type: 'short',
+            isCore: false,
+            question: 'Pada tahap konsolidasi relasi romantis (usia 17–19 tahun), ikatan diadik yang terbentuk umumnya bertahan minimal berapa tahun? (Tulis angka saja)',
+            keywords: ['1', 'satu'],
+            sampleAnswer: '1 tahun (≥ 1 tahun)',
+            explanation: 'Tahap konsolidasi (17–19 tahun) ditandai komitmen diadik yang bertahan ≥ 1 tahun.'
+          }
+        ]
+      },
+      {
+        id: 'pb16',
+        code: 'PB 16',
+        block: 3,
+        day: 3,
+        title: 'Remaja dan Isu Sekolah, Karir, dan Budaya',
+        subtitle: 'Top-Dog Phenomenon, SMA, Teori Karier, Media Exposure & Kasus Rafi',
+        coreSummary: [
+          '<strong>Transisi SMP & Top-Dog Phenomenon:</strong> Peralihan dari siswa tertua dan paling berkuasa di kelas akhir SD (<em>top-dog</em>) menjadi siswa termuda, terkecil, dan paling tidak berkuasa di kelas awal SMP.',
+          '<strong>Masa SMA & Putus Sekolah:</strong> Lingkungan SMA lebih besar dan <strong>birokratis</strong>; risiko putus sekolah dipengaruhi faktor akademik, ekonomi/sosioekonomi, dan keterikatan sekolah.',
+          '<strong>Pandangan & Teori Perkembangan Karier (3 Tahap):</strong><br>• Pandangan karir: <em>Fantasi</em> (anak) → <em>Realistis/tentatif</em> (remaja) → <em>Matang persiapan</em> (remaja akhir/dewasa awal).<br>• Teori Perkembangan Karier: <strong>Tahap Fantasi</strong> → <strong>Tahap Eksplorasi</strong> → <strong>Tahap Realistis</strong>.',
+          '<strong>Data Penggunaan Media Remaja:</strong> Puncak total paparan media (<em>total media exposure</em>) terjadi pada usia <strong>11–14 tahun</strong> mencapai <strong>11:53 jam/hari</strong> dengan total penggunaan media aktual (<em>total media use</em>) <strong>8:40 jam/hari</strong> (karena multitasking media).'
+        ],
+        examTraps: [
+          'Hafalkan angka eksak data media PB 16: Usia puncak = 11–14 tahun; Total media exposure = 11:53 jam/hari; Total media use = 8:40 jam/hari.',
+          'Top-dog phenomenon terjadi saat transisi dari SD ke SMP (dari posisi puncak/tertua ke posisi terbawah/termuda).'
+        ],
+        chunks: [
+          {
+            heading: '1. Transisi Sekolah (SMP & SMA) dan Putus Sekolah',
+            badge: 'Konteks Sekolah',
+            items: [
+              '<strong>Transisi SMP & Top-Dog Phenomenon:</strong> Pergeseran status dari siswa kelas 6 SD yang paling senior dan dominan (<em>top-dog</em>) menjadi siswa baru di SMP yang paling muda di tengah lingkungan sosial yang lebih luas dan kompleks.',
+              '<strong>Masa SMA yang Birokratis & Putus Sekolah:</strong> Sekolah menengah atas memiliki struktur yang lebih impersonal dan birokratis. Penyebab putus sekolah melibatkan kombinasi kesulitan akademik, masalah sosioekonomi keluarga, serta rendahnya keterlibatan/dukungan di sekolah.'
+            ]
+          },
+          {
+            heading: '2. Pandangan Karir, Teori Perkembangan Karier & Budaya/SES',
+            badge: 'Karier & Budaya',
+            items: [
+              '<strong>Perkembangan Pandangan Karir:</strong> Bergerak dari pilihan <em>fantasi</em> di masa anak-anak, menuju pilihan <em>realistis/tentatif</em> di masa remaja, hingga tahap <em>matang persiapan</em>.',
+              '<strong>3 Tahap Teori Perkembangan Karier:</strong> (1) <strong>Tahap Fantasi</strong> (pilihan tanpa mempertimbangkan realitas/kemampuan), (2) <strong>Tahap Eksplorasi</strong> (menjajaki minat, nilai, dan kemampuan), dan (3) <strong>Tahap Realistis</strong> (menyelaraskan pilihan dengan peluang pendidikan/pasar kerja).',
+              '<strong>Perkembangan Antar Budaya & Sosioekonomi (SES):</strong> Status sosial ekonomi dan konteks budaya memengaruhi akses pendidikan, aspirasi karier, serta ekspektasi peran remaja.',
+              '<strong>Studi Kasus Rafi:</strong> Menyoroti dilema remaja dalam memilih jalur pendidikan/karier di tengah keterbatasan informasi, pengaruh keluarga, dan tuntutan masa depan.'
+            ]
+          },
+          {
+            heading: '3. Data Penggunaan Media Remaja & Catatan Diskusi',
+            badge: 'Data Empiris',
+            items: [
+              '<strong>Data Penggunaan Media Remaja:</strong> Kelompok usia <strong>11–14 tahun</strong> mencatat durasi tertinggi dengan <strong>total media exposure 11:53 jam/hari</strong> (11 jam 53 menit) dan <strong>total media use 8:40 jam/hari</strong> (8 jam 40 menit) akibat penggunaan beberapa media secara bersamaan.'
+            ],
+            discussionNote: 'Catatan Materi (Slide Diskusi): Pada slide asli PB 16, bagian mengenai Dampak Media dan peran Kegiatan Ekstrakurikuler disajikan sebagai slide pemantik diskusi tanpa rincian jawaban eksplisit.'
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb16_fc1',
+            front: 'Apa yang dimaksud dengan Top-Dog Phenomenon saat transisi SD ke SMP?',
+            back: 'Perubahan status remaja dari siswa tertua dan paling dominan di SD (top-dog) menjadi siswa termuda dan paling tidak berkuasa di SMP.'
+          },
+          {
+            id: 'pb16_fc2',
+            front: 'Sebutkan data durasi media tertinggi remaja dan kelompok usianya di PB 16!',
+            back: 'Usia 11–14 tahun:\n• Total media exposure: 11:53 jam/hari\n• Total media use: 8:40 jam/hari'
+          },
+          {
+            id: 'pb16_fc3',
+            front: 'Sebutkan 3 tahap dalam Teori Perkembangan Karier di PB 16!',
+            back: '1. Tahap Fantasi\n2. Tahap Eksplorasi\n3. Tahap Realistis'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb16_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Berdasarkan data penggunaan media pada PB 16, pada kelompok usia berapakah total media exposure remaja mencapai titik tertinggi (11:53 jam/hari)?',
+            options: [
+              '8–10 tahun',
+              '11–14 tahun',
+              '15–18 tahun',
+              '19–21 tahun'
+            ],
+            answer: 1,
+            explanation: 'Usia 11–14 tahun mencatat total media exposure 11:53 jam/hari dan total media use 8:40 jam/hari.'
+          },
+          {
+            id: 'pb16_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Fenomena berubahnya status siswa dari paling senior di SD menjadi paling junior saat masuk SMP dikenal sebagai...',
+            options: [
+              'Imaginary audience',
+              'Top-dog phenomenon',
+              'Identity foreclosure',
+              'Scaffolding'
+            ],
+            answer: 1,
+            explanation: 'Top-dog phenomenon menggambarkan penurunan posisi sosial-senioritas saat berpindah dari SD ke SMP.'
+          },
+          {
+            id: 'pb16_q3',
+            type: 'short',
+            isCore: false,
+            question: 'Berapa jam/menit total media use per hari pada remaja usia 11–14 tahun menurut PB 16? (Format: 8:40)',
+            keywords: ['8:40', '8 jam 40'],
+            sampleAnswer: '8:40 jam/hari',
+            explanation: 'Total media use adalah 8:40 jam/hari, sementara total media exposure mencapai 11:53 jam/hari karena multitasking media.'
+          }
+        ]
+      },
+      {
+        id: 'pb17',
+        code: 'PB 17',
+        block: 4,
+        day: 4,
+        title: 'Permasalahan Perkembangan Masa Bayi & Kanak-kanak',
+        subtitle: 'Risiko Kelahiran, Kesulitan Belajar, Autisme, Penganiayaan, Bronfenbrenner & Kasus Nara',
+        coreSummary: [
+          '<strong>Risiko Kelahiran & Kematian Bayi:</strong> BBLR (<strong>&lt; 2,5 kg</strong>), Prematur (<strong>&lt; 37 minggu</strong>), Berat tidak sesuai usia kehamilan (<strong>&lt; 90%</strong>), Lewat bulan, dan Kematian saat lahir/stillbirth (<strong>≥ 20 minggu</strong>). Penyebab kematian bayi: infeksi, prematur, asfiksia, SIDS, kecelakaan.',
+          '<strong>Bahasa & Kesulitan Belajar:</strong> Keterlambatan bahasa di usia <strong>2 tahun</strong> umumnya mengejar di usia <strong>7 tahun</strong>. Kesulitan belajar spesifik: <em>Disleksia</em> (membaca), <em>Disgrafia</em> (menulis), <em>Diskalkulia</em> (matematika), dan <em>ADHD</em> (inatensi/hiperaktivitas).',
+          '<strong>Spektrum Autisme & Anak Berbakat:</strong> <em>Gangguan Autistik</em> (defisit komunikasi sosial berat + perilaku repetitif) vs <em>Sindrom Asperger</em> (tanpa keterlambatan bahasa/kognitif signifikan). Anak berbakat ditangani lewat <strong>Pengayaan (enrichment)</strong> vs <strong>Akselerasi (acceleration)</strong>.',
+          '<strong>Penganiayaan Anak & 7 Masalah Emosional:</strong> Fisik, pengabaian, seksual, emosional, <em>kegagalan nonorganik berkembang</em> (nonorganic failure to thrive), serta <em>Shaken baby syndrome</em>. 7 Masalah emosional: <strong>ODD, CD, Fobia sekolah, Kecemasan berpisah, Fobia sosial, Kecemasan umum, OCD</strong>.',
+          '<strong>Teori Ekologi Bronfenbrenner & Kasus Nara:</strong> Mikrosistem, Mesosistem, Eksosistem, Makrosistem. Kasus Nara tantrum menggunakan analisis perilaku <strong>ABC (Sebelum – Perilaku – Sesudah)</strong> dan <strong>3 respons penanganan</strong>.'
+        ],
+        examTraps: [
+          'Hafalkan angka batas kelahiran: BBLR < 2,5 kg; Prematur < 37 minggu; Berat tidak sesuai usia kehamilan < 90%; Kematian saat lahir ≥ 20 minggu.',
+          'Bedakan ODD (Oppositional Defiant Disorder — menentang figur otoritas tanpa melanggar hukum berat) vs CD (Conduct Disorder — agresi/pelanggaran hak orang lain & aturan serius).',
+          'Bedakan Pengayaan (memperdalam materi di kelas setara) vs Akselerasi (mempercepat loncat kelas/tingkat).'
+        ],
+        chunks: [
+          {
+            heading: '1. Permasalahan Kelahiran, Kematian Bayi & Kesehatan Anak',
+            badge: 'Kesehatan Awal',
+            items: [
+              '<strong>5 Masalah Kelahiran:</strong><br>• <strong>BBLR (Berat Badan Lahir Rendah):</strong> Berat lahir <strong>&lt; 2,5 kg</strong>.<br>• <strong>Prematur:</strong> Lahir pada usia kehamilan <strong>&lt; 37 minggu</strong>.<br>• <strong>Berat tidak sesuai usia kehamilan (SGA):</strong> Berat <strong>&lt; 90%</strong> dari rata-rata bayi seusia kehamilan.<br>• <strong>Lewat bulan (Postterm):</strong> Kelahiran melampaui batas waktu kehamilan normal.<br>• <strong>Kematian saat lahir (Stillbirth):</strong> Kematian janin pada usia kehamilan <strong>≥ 20 minggu</strong>.',
+              '<strong>5 Penyebab Kematian Bayi:</strong> Infeksi, kelahiran prematur, asfiksia (kekurangan oksigen saat lahir), <strong>SIDS</strong> (<em>Sudden Infant Death Syndrome</em>), dan kecelakaan.',
+              '<strong>4 Masalah Kesehatan Anak:</strong> Obesitas, kurang gizi, alergi makanan, dan luka mendadak (cedera).'
+            ]
+          },
+          {
+            heading: '2. Bahasa, Kesulitan Belajar, Autisme & Anak Berbakat',
+            badge: 'Neurodevelopmental',
+            items: [
+              '<strong>Keterlambatan Bahasa:</strong> Anak yang mengalami keterlambatan bicara/bahasa pada usia <strong>2 tahun</strong> sering kali mampu mengejar ketertinggalannya pada usia <strong>7 tahun</strong>.',
+              '<strong>Kesulitan Belajar & ADHD:</strong> <strong>Disleksia</strong> (gangguan membaca/mengeja), <strong>Disgrafia</strong> (gangguan menulis), <strong>Diskalkulia</strong> (gangguan berhitung/matematika), dan <strong>ADHD</strong> (gangguan pemusatan perhatian dan/atau hiperaktivitas-impulsivitas).',
+              '<strong>Spektrum Autisme:</strong> Perbandingan <strong>Gangguan Autistik</strong> (hambatan komunikasi sosial mencolok, keterlambatan bahasa, minat terbatas/repetitif) vs <strong>Sindrom Asperger</strong> (gangguan interaksi sosial dan minat terbatas, namun perkembangan bahasa dan kecerdasan relatif baik).',
+              '<strong>Anak Berbakat (Gifted):</strong> Dua pendekatan pendidikan utama: <strong>Pengayaan</strong> (memberi materi lebih luas dan mendalam tanpa menaikkan tingkat kelas) vs <strong>Akselerasi</strong> (mempercepat jenjang/kelas sesuai kecepatan belajar anak).'
+            ]
+          },
+          {
+            heading: '3. Penganiayaan Anak, 7 Masalah Emosional, Bronfenbrenner & Kasus Nara',
+            badge: 'Klinis & Ekologi',
+            items: [
+              '<strong>Bentuk Penganiayaan Anak:</strong> Kekerasan fisik, pengabaian (<em>neglect</em>), pelecehan seksual, kekerasan emosional, <strong>kegagalan nonorganik berkembang</strong> (gagal tumbuh fisik akibat kurangnya afeksi/stimulasi emosional), serta <strong>Shaken baby syndrome</strong> (cedera otak akibat mengguncang bayi keras). Dampaknya meliputi gangguan kelekatan, regulasi emosi, kognitif, hingga risiko psikopatologi jangka panjang.',
+              '<strong>7 Masalah Emosional & Perilaku Anak:</strong> (1) <strong>ODD</strong> (<em>Oppositional Defiant Disorder</em>), (2) <strong>CD</strong> (<em>Conduct Disorder</em>), (3) <strong>Fobia sekolah</strong>, (4) <strong>Kecemasan berpisah</strong> (<em>Separation Anxiety</em>), (5) <strong>Fobia sosial</strong>, (6) <strong>Kecemasan umum</strong> (GAD), dan (7) <strong>OCD</strong> (<em>Obsessive-Compulsive Disorder</em>).',
+              '<strong>Teori Ekologi Bronfenbrenner:</strong> <strong>Mikrosistem</strong> (interaksi langsung: keluarga, sekolah), <strong>Mesosistem</strong> (hubungan antar mikrosistem), <strong>Eksosistem</strong> (lingkungan tidak langsung seperti tempat kerja orang tua), dan <strong>Makrosistem</strong> (nilai budaya, hukum, ideologi).',
+              '<strong>Studi Kasus Nara (Tantrum):</strong> Analisis perilaku menggunakan kerangka <strong>Sebelum (Antecedent) – Perilaku (Behavior) – Sesudah (Consequence)</strong> beserta <strong>3 respons orang tua</strong> untuk menghentikan penguatan tantrum secara konsisten.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb17_fc1',
+            front: 'Sebutkan batas angka BBLR, Prematur, Berat tidak sesuai usia kehamilan, dan Kematian saat lahir!',
+            back: '• BBLR: < 2,5 kg\n• Prematur: < 37 minggu\n• Berat tidak sesuai usia kehamilan: < 90%\n• Kematian saat lahir: ≥ 20 minggu'
+          },
+          {
+            id: 'pb17_fc2',
+            front: 'Bedakan Disleksia, Disgrafia, dan Diskalkulia!',
+            back: '• Disleksia: Kesulitan membaca\n• Disgrafia: Kesulitan menulis\n• Diskalkulia: Kesulitan berhitung/matematika'
+          },
+          {
+            id: 'pb17_fc3',
+            front: 'Sebutkan 7 masalah emosional/perilaku masa kanak-kanak yang tercantum di PB 17!',
+            back: '1. ODD\n2. CD\n3. Fobia sekolah\n4. Kecemasan berpisah\n5. Fobia sosial\n6. Kecemasan umum\n7. OCD'
+          },
+          {
+            id: 'pb17_fc4',
+            front: 'Apa perbedaan Pengayaan dan Akselerasi bagi anak berbakat?',
+            back: 'Pengayaan: Memperdalam/memperluas materi di kelas yang sama.\nAkselerasi: Mempercepat kenaikan tingkat kelas sesuai kemampuan anak.'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb17_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Kriteria usia kehamilan untuk kategori kelahiran Prematur dan Kematian saat lahir (stillbirth) secara berturut-turut di PB 17 adalah...',
+            options: [
+              '< 32 minggu dan ≥ 28 minggu',
+              '< 37 minggu dan ≥ 20 minggu',
+              '< 40 minggu dan ≥ 12 minggu',
+              '< 35 minggu dan ≥ 24 minggu'
+            ],
+            answer: 1,
+            explanation: 'Prematur didefinisikan sebagai kelahiran < 37 minggu, sedangkan kematian saat lahir terjadi pada usia kehamilan ≥ 20 minggu.'
+          },
+          {
+            id: 'pb17_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Dalam Teori Ekologi Bronfenbrenner, hubungan antara orang tua (keluarga) dan guru di sekolah anak termasuk ke dalam sistem...',
+            options: [
+              'Mikrosistem',
+              'Mesosistem',
+              'Eksosistem',
+              'Makrosistem'
+            ],
+            answer: 1,
+            explanation: 'Mesosistem adalah keterkaitan atau interaksi antar dua atau lebih mikrosistem (misal rumah dan sekolah).'
+          },
+          {
+            id: 'pb17_q3',
+            type: 'short',
+            isCore: true,
+            question: 'Sindrom cedera otak serius pada bayi akibat diguncang dengan keras disebut ... baby syndrome.',
+            keywords: ['shaken'],
+            sampleAnswer: 'Shaken baby syndrome',
+            explanation: 'Shaken baby syndrome merupakan bentuk penganiayaan fisik berat pada bayi.'
+          },
+          {
+            id: 'pb17_q4',
+            type: 'mcq',
+            isCore: false,
+            question: 'Pada studi kasus Nara yang mengalami tantrum, urutan kerangka analisis perilaku yang digunakan adalah...',
+            options: [
+              'Pemicu – Kerentanan – Pelindung',
+              'Sebelum – Perilaku – Sesudah',
+              'Fantasi – Eksplorasi – Realistis',
+              'Impulsif – Eksplorasi – Kontrol'
+            ],
+            answer: 1,
+            explanation: 'Studi kasus Nara menganalisis tantrum melalui rangkaian Sebelum (Antecedent), Perilaku (Behavior), dan Sesudah (Consequence).'
+          }
+        ]
+      },
+      {
+        id: 'pb18',
+        code: 'PB 18',
+        block: 4,
+        day: 4,
+        title: 'Permasalahan Perkembangan pada Masa Remaja',
+        subtitle: 'Klasifikasi Zat, Depresi Mayor, Pencegahan Bunuh Diri, Gangguan Makan & Dual Systems',
+        coreSummary: [
+          '<strong>6 Klasifikasi Zat Psikoaktif:</strong><br>1. <strong>Alkohol</strong> (menekan sistem saraf pusat).<br>2. <strong>Halusinogen:</strong> LSD, ganja (mengubah persepsi).<br>3. <strong>Stimulan:</strong> kafein, nikotin, amfetamin, kokain (meningkatkan aktivitas SSP).<br>4. <strong>Depresan:</strong> barbiturat, obat penenang.<br>5. <strong>Steroid anabolik</strong> (hormon sintetis pembentuk otot).<br>6. <strong>Inhalansia:</strong> lem, pembersih cat kuku, spidol.',
+          '<strong>Depresi Mayor:</strong> Gejala berlangsung <strong>≥ 2 minggu</strong>; dipengaruhi faktor keluarga/orang tua termasuk <strong>perenungan bersama (co-rumination) antara ibu dan anak perempuan</strong>.',
+          '<strong>Bunuh Diri (What to Do vs What Not to Do):</strong><br>• <em>What to do:</em> Tetap tenang, dengarkan dengan empati tanpa menghakimi, tanya secara langsung tentang niat bunuh diri, temani/jangan tinggalkan sendirian, libatkan profesional/orang dewasa tepercaya.<br>• <em>What not to do:</em> Jangan meremehkan/menghakimi, jangan merahasiakan ancaman bunuh diri, jangan meninggalkan remaja sendirian, jangan menantang.',
+          '<strong>3 Gangguan Makan:</strong> <em>Anorexia Nervosa</em>, <em>Bulimia Nervosa</em>, dan <em>Binge Eating Disorder</em> (makan berlebihan berulang tanpa perilaku pembersihan/purging).',
+          '<strong>Teori Tambahan Dual Systems Model:</strong> Kesenjangan kematangan antara <strong>Sistem Sosioemosional</strong> (aktif cepat saat bersama teman sebaya) dan <strong>Sistem Kontrol Kognitif</strong> (matang bertahap).'
+        ],
+        examTraps: [
+          'Perhatikan klasifikasi zat di PB 18: Ganja dan LSD dimasukkan dalam kelompok Halusinogen; Kafein dan Nikotin masuk Stimulan; Barbiturat dan penenang masuk Depresan.',
+          'Binge Eating Disorder berbeda dari Bulimia karena TIDAK disertai perilaku kompensasi/pembersihan (seperti memuntahkan makanan).'
+        ],
+        chunks: [
+          {
+            heading: '1. Penggunaan Zat Psikoaktif & 6 Faktor Risiko',
+            badge: 'Zat & Adiksi',
+            items: [
+              '<strong>Klasifikasi Zat di PB 18:</strong><br>• <strong>Alkohol:</strong> Depresan SSP yang menurunkan inhibisi dan koordinasi.<br>• <strong>Halusinogen:</strong> <em>LSD, ganja</em> (memicu distorsi persepsi dan sensori).<br>• <strong>Stimulan:</strong> <em>Kafein, nikotin, amfetamin, kokain</em> (meningkatkan kewaspadaan, detak jantung, dan energi).<br>• <strong>Depresan:</strong> <em>Barbiturat, obat penenang</em> (memperlambat fungsi sistem saraf).<br>• <strong>Steroid anabolik:</strong> Turunan testosteron untuk massa otot yang berisiko merusak organ dan memicu agresi.<br>• <strong>Inhalansia:</strong> Zat mudah menguap seperti <em>lem, pembersih cat kuku, dan spidol</em>.',
+              '<strong>6 Faktor Risiko Penggunaan Zat:</strong> (1) Faktor genetik/riwayat keluarga, (2) Pengaruh & tekanan teman sebaya, (3) Konflik atau kurangnya pengawasan keluarga, (4) Masalah kesehatan mental (depresi/kecemasan), (5) Kegagalan/rendahnya keterikatan sekolah, serta (6) Ketersediaan zat dan norma lingkungan yang permisif.'
+            ]
+          },
+          {
+            heading: '2. Depresi Mayor, Pencegahan Bunuh Diri & Gangguan Makan',
+            badge: 'Klinis Remaja',
+            items: [
+              '<strong>Depresi Mayor (≥ 2 Minggu):</strong> Ditandai suasana hati tertekan/mudah tersinggung dan kehilangan minat selama minimal <strong>2 minggu</strong>. Faktor orang tua berperan penting, termasuk fenomena <strong>perenungan bersama (co-rumination) antara ibu dan anak perempuan</strong> yang terus membahas masalah secara berulang tanpa solusi.',
+              '<strong>Bunuh Diri — What to Do vs What Not to Do:</strong><br>• <strong>What to Do:</strong> Dengarkan penuh empati, ajukan pertanyaan langsung mengenai pikiran bunuh diri, jauhkan benda berbahaya, dampingi terus, dan hubungkan dengan bantuan profesional.<br>• <strong>What Not to Do:</strong> Jangan mengabaikan/meremehkan keluhan, jangan berjanji menjaga rahasia jika ada risiko nyawa, jangan menyalahkan/ceramah moral, dan jangan meninggalkan remaja sendirian.',
+              '<strong>3 Gangguan Makan:</strong> <strong>Anorexia</strong> (pembatasan kalori ekstrem & berat badan sangat rendah), <strong>Bulimia</strong> (siklus binge eating + purging/pencahar/olahraga ekstrem), dan <strong>Binge Eating Disorder</strong> (episode makan berlebihan tak terkendali tanpa perilaku kompensasi purging).'
+            ]
+          },
+          {
+            heading: '3. Teori Tambahan Dual Systems Model & Studi Kasus',
+            badge: 'Integrasi & Kasus',
+            items: [
+              '<strong>Dual Systems Model:</strong> Menguraikan kerentanan pengambilan risiko remaja akibat interaksi dua sistem otak: <strong>Sistem Sosioemosional</strong> (sangat sensitif terhadap imbalan sosial & kehadiran teman sebaya) vs <strong>Sistem Kontrol Kognitif</strong> (pengendalian diri & regulasi impuls yang berkembang lebih lambat).',
+              '<strong>Studi Kasus "Kalau Berani, Coba Sekali!":</strong> Mengilustrasikan tekanan teman sebaya dalam tawaran mencoba zat adiktif, aktivasi sistem sosioemosional di depan teman, dan strategi penolakan asertif.'
+            ]
+          }
+        ],
+        flashcards: [
+          {
+            id: 'pb18_fc1',
+            front: 'Kelompokkan zat berikut sesuai PB 18: (a) LSD & ganja, (b) Kafein & nikotin, (c) Barbiturat, (d) Lem & spidol!',
+            back: '(a) Halusinogen\n(b) Stimulan\n(c) Depresan\n(d) Inhalansia'
+          },
+          {
+            id: 'pb18_fc2',
+            front: 'Berapa durasi minimal gejala Depresi Mayor dan apa faktor relasi ibu-anak perempuan yang disorot di PB 18?',
+            back: 'Durasi minimal ≥ 2 minggu. Faktor relasi: Perenungan bersama (co-rumination) antara ibu dan anak perempuan.'
+          },
+          {
+            id: 'pb18_fc3',
+            front: 'Apa perbedaan Bulimia Nervosa dan Binge Eating Disorder?',
+            back: 'Keduanya melibatkan episode makan berlebihan (binge), tetapi Bulimia disertai perilaku kompensasi/pembersihan (purging), sedangkan Binge Eating Disorder TIDAK disertai purging.'
+          },
+          {
+            id: 'pb18_fc4',
+            front: 'Sebutkan 2 sistem dalam Dual Systems Model pada PB 18!',
+            back: '1. Sistem Sosioemosional\n2. Sistem Kontrol Kognitif'
+          }
+        ],
+        quiz: [
+          {
+            id: 'pb18_q1',
+            type: 'mcq',
+            isCore: true,
+            question: 'Dalam klasifikasi zat pada PB 18, kafein, nikotin, amfetamin, dan kokain termasuk dalam golongan...',
+            options: [
+              'Depresan',
+              'Halusinogen',
+              'Stimulan',
+              'Inhalansia'
+            ],
+            answer: 2,
+            explanation: 'Kafein, nikotin, amfetamin, dan kokain merupakan stimulan; sedangkan LSD dan ganja masuk golongan halusinogen di PB 18.'
+          },
+          {
+            id: 'pb18_q2',
+            type: 'mcq',
+            isCore: true,
+            question: 'Tindakan manakah yang termasuk "What NOT to do" saat menghadapi remaja yang menunjukkan tanda keinginan bunuh diri?',
+            options: [
+              'Mendengarkan dengan penuh perhatian tanpa menghakimi',
+              'Menjaga rahasia sepenuhnya dan tidak memberi tahu siapa pun demi kepercayaan',
+              'Menanyakan secara langsung apakah ia memiliki pikiran bunuh diri',
+              'Menghubungkan remaja dengan konselor atau profesional kesehatan mental'
+            ],
+            answer: 1,
+            explanation: 'Jangan pernah berjanji merahasiakan ancaman bunuh diri; keselamatan nyawa remaja mengharuskan pelibatan orang dewasa/profesional segera.'
+          },
+          {
+            id: 'pb18_q3',
+            type: 'short',
+            isCore: true,
+            question: 'Gangguan makan yang ditandai episode makan dalam jumlah sangat banyak secara berulang TANPA perilaku pembersihan (purging) disebut ... Eating Disorder.',
+            keywords: ['binge'],
+            sampleAnswer: 'Binge Eating Disorder',
+            explanation: 'Binge Eating Disorder ditandai makan berlebihan tanpa perilaku kompensasi seperti muntah paksa atau pencahar.'
+          },
+          {
+            id: 'pb18_q4',
+            type: 'mcq',
+            isCore: false,
+            question: 'Dua sistem utama dalam Teori Tambahan Dual Systems Model di PB 18 adalah...',
+            options: [
+              'Sistem Sensorimotor dan Sistem Operasional Formal',
+              'Sistem Sosioemosional dan Sistem Kontrol Kognitif',
+              'Sistem Mikrosistem dan Sistem Makrosistem',
+              'Sistem Simpatis dan Sistem Parasimpatis'
+            ],
+            answer: 1,
+            explanation: 'Dual Systems Model membandingkan kematangan Sistem Sosioemosional dan Sistem Kontrol Kognitif.'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'ppar_study_studio_v1';
+
+    const DEFAULT_STATE = {
+      hasChosenMode: false,
+      mode: 'jam', // 'kebut' | 'jam' | 'hari'
+      activeView: 'module', // 'module' | 'review'
+      activeModuleId: 'pb11',
+      activeTab: 'materi', // 'materi' | 'flashcard' | 'kuis'
+      completedModules: {}, // { pb11: true, ... }
+      cardStatus: {}, // { pb11_fc1: 'mastered' | 'repeat', ... }
+      quizResults: {}, // { pb11_q1: { userAnswer: ..., isCorrect: true/false }, ... }
+      theme: 'light',
+      timer: {
+        secondsLeft: 25 * 60,
+        isRunning: false,
+        pomodoroPhase: 'focus' // 'focus' | 'break'
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          timer: {
+            ...DEFAULT_STATE.timer,
+            ...(parsed.timer || {}),
+            isRunning: false // Always start paused on reload
+          }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let timerInterval = null;
+
+    // Session state for flashcards & review mode
+    let currentCardIndex = 0;
+    let isCardFlipped = false;
+    let reviewQuestions = [];
+    let reviewQuizAnswers = {};
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota errors safely
+      }
+    }
+
+    // =========================================================================
+    // 3. THEME & TIMER CONTROLLER
+    // =========================================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+    }
+
+    function getDefaultSecondsForMode(mode, phase = 'focus') {
+      if (mode === 'kebut') return 45 * 60;
+      if (mode === 'jam') return phase === 'focus' ? 25 * 60 : 5 * 60;
+      return 30 * 60; // Beberapa hari: 30m daily focus session
+    }
+
+    function formatTime(totalSec) {
+      const m = Math.floor(Math.max(0, totalSec) / 60);
+      const s = Math.max(0, totalSec) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const label = document.getElementById('timerLabel');
+      const phaseBtn = document.getElementById('btnPomodoroPhase');
+      const iconPlay = document.getElementById('iconPlay');
+      const iconPause = document.getElementById('iconPause');
+
+      display.textContent = formatTime(state.timer.secondsLeft);
+
+      if (state.mode === 'kebut') {
+        label.textContent = 'SKS 45m';
+        phaseBtn.classList.add('hidden');
+      } else if (state.mode === 'jam') {
+        label.textContent = state.timer.pomodoroPhase === 'focus' ? 'Pomodoro' : 'Istirahat';
+        phaseBtn.classList.remove('hidden');
+        phaseBtn.textContent = state.timer.pomodoroPhase === 'focus' ? 'Fokus 25m' : 'Istirahat 5m';
+      } else {
+        label.textContent = 'Sesi Harian';
+        phaseBtn.classList.add('hidden');
+      }
+
+      if (state.timer.isRunning) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+      }
+    }
+
+    function toggleTimer() {
+      if (state.timer.isRunning) {
+        clearInterval(timerInterval);
+        state.timer.isRunning = false;
+        saveState();
+        updateTimerUI();
+      } else {
+        state.timer.isRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          if (state.timer.secondsLeft > 0) {
+            state.timer.secondsLeft -= 1;
+            updateTimerUI();
+            if (state.timer.secondsLeft % 5 === 0) saveState();
+          } else {
+            clearInterval(timerInterval);
+            state.timer.isRunning = false;
+            // Auto switch pomodoro phase if in 'jam' mode
+            if (state.mode === 'jam') {
+              state.timer.pomodoroPhase = state.timer.pomodoroPhase === 'focus' ? 'break' : 'focus';
+              state.timer.secondsLeft = getDefaultSecondsForMode('jam', state.timer.pomodoroPhase);
+            } else {
+              state.timer.secondsLeft = getDefaultSecondsForMode(state.mode);
+            }
+            saveState();
+            updateTimerUI();
+            showToast('Waktu sesi selesai! Timer telah diatur ulang untuk siklus berikutnya.');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      state.timer.isRunning = false;
+      state.timer.secondsLeft = getDefaultSecondsForMode(state.mode, state.timer.pomodoroPhase);
+      saveState();
+      updateTimerUI();
+    }
+
+    function switchPomodoroPhase() {
+      clearInterval(timerInterval);
+      state.timer.isRunning = false;
+      state.timer.pomodoroPhase = state.timer.pomodoroPhase === 'focus' ? 'break' : 'focus';
+      state.timer.secondsLeft = getDefaultSecondsForMode('jam', state.timer.pomodoroPhase);
+      saveState();
+      updateTimerUI();
+    }
+
+    // =========================================================================
+    // 4. TOAST NOTIFICATION (NON-BLOCKING UI FEEDBACK)
+    // =========================================================================
+    function showToast(msg) {
+      let toast = document.getElementById('appToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'appToast';
+        toast.className = 'fixed bottom-4 right-4 z-50 max-w-sm px-4 py-3 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold shadow-xl transition-all duration-300 transform translate-y-4 opacity-0';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = msg;
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+      clearTimeout(toast._hideTimer);
+      toast._hideTimer = setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 5. PROGRESS & SPACED REPETITION CALCULATIONS
+    // =========================================================================
+    function getAllFlashcards() {
+      return MODULES.flatMap(m => m.flashcards.map(fc => ({ ...fc, moduleCode: m.code, moduleTitle: m.title, moduleId: m.id, day: m.day })));
+    }
+
+    function getAllQuestions() {
+      return MODULES.flatMap(m => m.quiz.map(q => ({ ...q, moduleCode: m.code, moduleTitle: m.title, moduleId: m.id, day: m.day })));
+    }
+
+    function getSpacedReviewQueue() {
+      const allCards = getAllFlashcards();
+      // Cards marked 'repeat' OR cards from earlier days in 'hari' mode
+      const currentMod = MODULES.find(m => m.id === state.activeModuleId) || MODULES[0];
+      return allCards.filter(fc => {
+        const status = state.cardStatus[fc.id];
+        if (status === 'repeat') return true;
+        if (state.mode === 'hari' && fc.day < currentMod.day && status !== 'mastered') return true;
+        return false;
+      });
+    }
+
+    function updateProgressUI() {
+      const totalMods = MODULES.length;
+      const doneMods = Object.values(state.completedModules).filter(Boolean).length;
+
+      const allCards = getAllFlashcards();
+      const masteredCards = allCards.filter(c => state.cardStatus[c.id] === 'mastered').length;
+
+      const allQs = getAllQuestions();
+      const correctQs = allQs.filter(q => state.quizResults[q.id]?.isCorrect).length;
+
+      const totalUnits = totalMods + allCards.length + allQs.length;
+      const completedUnits = doneMods + masteredCards + correctQs;
+      const pct = totalUnits > 0 ? Math.round((completedUnits / totalUnits) * 100) : 0;
+
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('globalProgressText').textContent = `${pct}%`;
+
+      document.getElementById('statModulesDone').textContent = `${doneMods}/${totalMods}`;
+      document.getElementById('statCardsMastered').textContent = `${masteredCards}/${allCards.length}`;
+      const quizPct = allQs.length > 0 ? Math.round((correctQs / allQs.length) * 100) : 0;
+      document.getElementById('statQuizAvg').textContent = `${quizPct}%`;
+
+      const queueCount = getSpacedReviewQueue().length;
+      document.getElementById('reviewBadgeCount').textContent = queueCount;
+    }
+
+    // =========================================================================
+    // 6. SIDEBAR & MODE UI RENDERING
+    // =========================================================================
+    function setStudyMode(newMode) {
+      state.mode = newMode;
+      state.hasChosenMode = true;
+      clearInterval(timerInterval);
+      state.timer.isRunning = false;
+      state.timer.pomodoroPhase = 'focus';
+      state.timer.secondsLeft = getDefaultSecondsForMode(newMode, 'focus');
+      saveState();
+      renderAll();
+    }
+
+    function renderModeButtons() {
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        const m = btn.getAttribute('data-mode');
+        if (m === state.mode) {
+          btn.className = 'mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs';
+        } else {
+          btn.className = 'mode-btn flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        }
+      });
+    }
+
+    function renderSidebar() {
+      const container = document.getElementById('sidebarModuleList');
+      container.innerHTML = '';
+
+      // Group modules depending on mode
+      let groups = [];
+      if (state.mode === 'jam') {
+        groups = [
+          { label: 'Blok 1 (Sesi 1 • 50m)', modules: MODULES.filter(m => m.block === 1) },
+          { label: 'Blok 2 (Sesi 2 • 50m)', modules: MODULES.filter(m => m.block === 2) },
+          { label: 'Blok 3 (Sesi 3 • 50m)', modules: MODULES.filter(m => m.block === 3) },
+          { label: 'Blok 4 (Sesi 4 • 50m)', modules: MODULES.filter(m => m.block === 4) },
+        ];
+      } else if (state.mode === 'hari') {
+        groups = [
+          { label: 'Hari 1 — Fisik & Kognitif Remaja', modules: MODULES.filter(m => m.day === 1) },
+          { label: 'Hari 2 — Sosioemosi & Keluarga', modules: MODULES.filter(m => m.day === 2) },
+          { label: 'Hari 3 — Sebaya, Romantis & Sekolah', modules: MODULES.filter(m => m.day === 3) },
+          { label: 'Hari 4 — Permasalahan Anak & Remaja', modules: MODULES.filter(m => m.day === 4) },
+        ];
+      } else {
+        groups = [
+          { label: '⚡ Mode SKS — Inti & Jebakan Ujian', modules: MODULES }
+        ];
+      }
+
+      groups.forEach(group => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'space-y-1';
+
+        const titleEl = document.createElement('p');
+        titleEl.className = 'px-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500';
+        titleEl.textContent = group.label;
+        groupEl.appendChild(titleEl);
+
+        group.modules.forEach(mod => {
+          const isActive = state.activeView === 'module' && state.activeModuleId === mod.id;
+          const isDone = !!state.completedModules[mod.id];
+          const repeatCount = mod.flashcards.filter(f => state.cardStatus[f.id] === 'repeat').length;
+
+          const btn = document.createElement('button');
+          btn.className = `w-full text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
+              : 'hover:bg-slate-100 dark:hover:bg-slate-800/80 text-slate-700 dark:text-slate-300'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-extrabold ${isActive ? 'text-indigo-200' : 'text-indigo-600 dark:text-indigo-400'}">${mod.code}</span>
+                ${repeatCount > 0 ? `<span class="px-1.5 py-0.2 text-[9px] font-bold rounded-full ${isActive ? 'bg-amber-400 text-slate-900' : 'bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300'}">Ulang ${repeatCount}</span>` : ''}
+              </div>
+              <div class="text-xs font-semibold truncate mt-0.5">${mod.title}</div>
+            </div>
+            <span class="flex-shrink-0 text-xs ${isDone ? (isActive ? 'text-emerald-200' : 'text-emerald-500') : 'opacity-30'}">
+              ${isDone ? '✔' : '○'}
+            </span>
+          `;
+
+          btn.addEventListener('click', () => {
+            state.activeView = 'module';
+            state.activeModuleId = mod.id;
+            currentCardIndex = 0;
+            isCardFlipped = false;
+            saveState();
+            closeMobileSidebar();
+            renderAll();
+          });
+
+          groupEl.appendChild(btn);
+        });
+
+        container.appendChild(groupEl);
+      });
+
+      // Highlight Spaced Review button if active
+      const navReview = document.getElementById('navSpacedReview');
+      if (state.activeView === 'review') {
+        navReview.classList.add('ring-2', 'ring-amber-500');
+      } else {
+        navReview.classList.remove('ring-2', 'ring-amber-500');
+      }
+    }
+
+    // =========================================================================
+    // 7. MAIN WORKSPACE RENDERING (MODULE VIEW & SPACED REVIEW VIEW)
+    // =========================================================================
+    function renderMainWorkspace() {
+      const main = document.getElementById('mainWorkspace');
+      if (state.activeView === 'review') {
+        renderSpacedReviewView(main);
+        return;
+      }
+
+      const mod = MODULES.find(m => m.id === state.activeModuleId) || MODULES[0];
+      const modIndex = MODULES.findIndex(m => m.id === mod.id);
+      const isDone = !!state.completedModules[mod.id];
+
+      // Module-level progress calculation
+      const modCardsMastered = mod.flashcards.filter(f => state.cardStatus[f.id] === 'mastered').length;
+      const modQsCorrect = mod.quiz.filter(q => state.quizResults[q.id]?.isCorrect).length;
+      const modTotal = 1 + mod.flashcards.length + mod.quiz.length;
+      const modPct = Math.round(((isDone ? 1 : 0) + modCardsMastered + modQsCorrect) / modTotal * 100);
+
+      // Mode Banner Description
+      let modeBanner = '';
+      if (state.mode === 'kebut') {
+        modeBanner = `
+          <div class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex items-center gap-3">
+            <span class="text-xl">⚡</span>
+            <div class="text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed">
+              <strong>Mode Kebut Semalam (Cognitive Load Reduction):</strong> Materi telah diringkas otomatis menjadi <strong>Ringkasan Inti & Jebakan Ujian</strong> saja agar kamu fokus menghafal poin paling krusial dalam 45 menit.
+            </div>
+          </div>`;
+      } else if (state.mode === 'jam') {
+        modeBanner = `
+          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center gap-3">
+            <span class="text-xl">🍅</span>
+            <div class="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
+              <strong>Mode Beberapa Jam (Blok ${mod.block} dari 4):</strong> Pelajari materi lengkap PB ini dalam siklus Pomodoro 25 menit fokus, lalu uji pemahamanmu sebelum berpindah blok.
+            </div>
+          </div>`;
+      } else {
+        modeBanner = `
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3 text-xs text-amber-900 dark:text-amber-200">
+              <span class="text-xl">📅</span>
+              <span><strong>Target Hari ${mod.day} (Spaced Repetition):</strong> Tandai kartu yang sulit dengan <em>"Ulangi Nanti"</em> agar otomatis muncul di jadwal ulanganmu.</span>
+            </div>
+            <button onclick="openSpacedReview()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition">
+              Buka Kuis Ulangan (${getSpacedReviewQueue().length}) →
+            </button>
+          </div>`;
+      }
+
+      main.innerHTML = `
+        ${modeBanner}
+
+        <!-- Module Header Card -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                  ${mod.code}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                  Blok ${mod.block} • Hari ${mod.day}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                  Penguasaan Modul: ${modPct}%
+                </span>
+              </div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white pt-1">
+                ${mod.title}
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                ${mod.subtitle}
+              </p>
+            </div>
+
+            <!-- Mark Module Complete Checkbox Button -->
+            <button id="btnToggleModuleDone" class="px-4 py-2.5 rounded-xl text-xs font-bold border transition flex items-center gap-2 ${
+              isDone
+                ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-500'
+            }">
+              <span>${isDone ? '✔' : '☐'}</span>
+              <span>${isDone ? 'Materi Selesai Dipelajari' : 'Tandai Materi Selesai'}</span>
+            </button>
+          </div>
+
+          <!-- Sub-Navigation Tabs: Peta Konsep | Flashcard | Kuis -->
+          <div class="flex items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+            <button data-tab="materi" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+              state.activeTab === 'materi'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">
+              📖 Peta Konsep & Ringkasan
+            </button>
+            <button data-tab="flashcard" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+              state.activeTab === 'flashcard'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">
+              🃏 Flashcard (${modCardsMastered}/${mod.flashcards.length})
+            </button>
+            <button data-tab="kuis" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition whitespace-nowrap ${
+              state.activeTab === 'kuis'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+            }">
+              ✍️ Kuis Active Recall (${modQsCorrect}/${mod.quiz.length})
+            </button>
+          </div>
+        </section>
+
+        <!-- Tab Body -->
+        <div id="tabContentArea"></div>
+
+        <!-- Bottom Previous / Next Module Navigation -->
+        <div class="flex items-center justify-between pt-2">
+          <button id="btnPrevMod" ${modIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            ← ${modIndex > 0 ? MODULES[modIndex - 1].code : 'Awal'}
+          </button>
+          <button id="btnNextMod" ${modIndex === MODULES.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white disabled:opacity-40 hover:bg-indigo-700 transition">
+            ${modIndex < MODULES.length - 1 ? `Lanjut ke ${MODULES[modIndex + 1].code} →` : 'Semua Modul Selesai 🎉'}
+          </button>
+        </div>
+      `;
+
+      // Bind header & tab events
+      document.getElementById('btnToggleModuleDone').addEventListener('click', () => {
+        state.completedModules[mod.id] = !state.completedModules[mod.id];
+        saveState();
+        renderAll();
+        if (state.completedModules[mod.id]) {
+          showToast(`${mod.code} ditandai selesai! Lanjutkan dengan Flashcard atau Kuis.`);
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.getAttribute('data-tab');
+          saveState();
+          renderMainWorkspace();
+        });
+      });
+
+      if (modIndex > 0) {
+        document.getElementById('btnPrevMod').addEventListener('click', () => {
+          state.activeModuleId = MODULES[modIndex - 1].id;
+          currentCardIndex = 0;
+          isCardFlipped = false;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      if (modIndex < MODULES.length - 1) {
+        document.getElementById('btnNextMod').addEventListener('click', () => {
+          state.activeModuleId = MODULES[modIndex + 1].id;
+          currentCardIndex = 0;
+          isCardFlipped = false;
+          saveState();
+          renderAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      // Render active tab
+      const tabArea = document.getElementById('tabContentArea');
+      if (state.activeTab === 'materi') {
+        renderMateriTab(tabArea, mod);
+      } else if (state.activeTab === 'flashcard') {
+        renderFlashcardTab(tabArea, mod);
+      } else {
+        renderQuizTab(tabArea, mod);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB A: PETA KONSEP & CHUNKING BERJENJANG
+    // -------------------------------------------------------------------------
+    function renderMateriTab(container, mod) {
+      const isKebut = state.mode === 'kebut';
+
+      let html = `
+        <div class="space-y-5">
+          <!-- High-Yield Core Summary & Exam Traps (Always shown, primary focus in Kebut Semalam) -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-sm font-bold">🎯</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Ringkasan Inti (High-Yield Core)</h3>
+              </div>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                ${mod.coreSummary.map(item => `
+                  <li class="flex items-start gap-2.5">
+                    <span class="text-indigo-500 font-bold mt-0.5">•</span>
+                    <span>${item}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="bg-rose-50/70 dark:bg-rose-950/25 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 p-5 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-300 flex items-center justify-center text-sm font-bold">⚠️</span>
+                <h3 class="text-sm sm:text-base font-extrabold text-rose-950 dark:text-rose-200">Jebakan Ujian</h3>
+              </div>
+              <ul class="space-y-2.5 text-xs text-rose-900 dark:text-rose-200/90 leading-relaxed">
+                ${mod.examTraps.map(trap => `
+                  <li class="flex items-start gap-2">
+                    <span class="font-bold mt-0.5">⚡</span>
+                    <span>${trap}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+      `;
+
+      if (!isKebut) {
+        // Full Hierarchical Chunks for 'Beberapa Jam' and 'Beberapa Hari'
+        html += `
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Peta Konsep Berjenjang (Chunking Materi Lengkap)
+              </h3>
+              <span class="text-xs text-slate-400">${mod.chunks.length} Kelompok Konsep</span>
+            </div>
+            ${mod.chunks.map((chunk, idx) => `
+              <details open class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
+                <summary class="cursor-pointer list-none p-4 sm:p-5 flex items-center justify-between gap-3 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                      ${chunk.badge}
+                    </span>
+                    <h4 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                      ${chunk.heading}
+                    </h4>
+                  </div>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+                </summary>
+                <div class="p-4 sm:p-5 space-y-3 border-t border-slate-100 dark:border-slate-800">
+                  <ul class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                    ${chunk.items.map(it => `
+                      <li class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                        ${it}
+                      </li>
+                    `).join('')}
+                  </ul>
+                  ${chunk.discussionNote ? `
+                    <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-800/70 flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
+                      <span class="text-base leading-none">💬</span>
+                      <p class="leading-relaxed"><strong>${chunk.discussionNote}</strong></p>
+                    </div>
+                  ` : ''}
+                </div>
+              </details>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Peta konsep rinci disembunyikan sementara untuk menjaga fokus <strong>Kebut Semalam</strong>. Ingin membaca rincian penuh?
+            </p>
+            <button onclick="setStudyMode('jam')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 transition">
+              Tampilkan Materi Lengkap
+            </button>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB B: FLASHCARD BALIK-KARTU + SPACED REPETITION TAGGING
+    // -------------------------------------------------------------------------
+    function renderFlashcardTab(container, mod) {
+      const cards = mod.flashcards;
+      if (currentCardIndex >= cards.length) currentCardIndex = 0;
+      const card = cards[currentCardIndex];
+      const status = state.cardStatus[card.id]; // 'mastered' | 'repeat' | undefined
+
+      container.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-xs space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Active Recall Flashcard</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Uji ingatanmu sebelum membalik kartu. Tandai kartu sulit untuk Spaced Repetition.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Kartu ${currentCardIndex + 1} / ${cards.length}
+              </span>
+              ${status === 'mastered' ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">✔ Sudah Paham</span>' : ''}
+              ${status === 'repeat' ? '<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">🔁 Perlu Diulang</span>' : ''}
+            </div>
+          </div>
+
+          <!-- 3D Flip Card -->
+          <div class="perspective-1000 max-w-2xl mx-auto">
+            <div id="flashcardBox" class="relative w-full min-h-[230px] sm:min-h-[260px] cursor-pointer transform-style-3d ${isCardFlipped ? 'rotate-y-180' : ''}">
+              <!-- Front -->
+              <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 dark:from-slate-800 dark:to-indigo-950/60 border-2 border-indigo-200 dark:border-indigo-800/70 p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3">Pertanyaan Konsep</span>
+                <p class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+                  ${card.front}
+                </p>
+                <span class="mt-6 text-xs font-medium text-slate-400">Ketuk kartu untuk membalik ↻</span>
+              </div>
+
+              <!-- Back -->
+              <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/60 dark:to-slate-900 border-2 border-emerald-300 dark:border-emerald-700 p-6 sm:p-8 flex flex-col items-center justify-center text-center shadow-sm">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 mb-3">Jawaban & Kunci Materi</span>
+                <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 whitespace-pre-line leading-relaxed">
+                  ${card.back}
+                </p>
+                <span class="mt-6 text-xs font-medium text-slate-400">Ketuk lagi untuk melihat soal ↺</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spaced Repetition Grading & Navigation Controls -->
+          <div class="max-w-2xl mx-auto space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <button id="btnMarkRepeat" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 transition flex items-center justify-center gap-2">
+                <span>🔁</span><span>Ulangi Nanti</span>
+              </button>
+              <button id="btnMarkMastered" class="py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition flex items-center justify-center gap-2">
+                <span>✔</span><span>Sudah Paham</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button id="btnPrevCard" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                ← Kartu Sebelumnya
+              </button>
+              <button id="btnFlipCard" class="px-4 py-2 rounded-xl text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition">
+                Balik Kartu
+              </button>
+              <button id="btnNextCard" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                Kartu Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const flipAction = () => {
+        isCardFlipped = !isCardFlipped;
+        const box = document.getElementById('flashcardBox');
+        if (isCardFlipped) box.classList.add('rotate-y-180');
+        else box.classList.remove('rotate-y-180');
+      };
+
+      document.getElementById('flashcardBox').addEventListener('click', flipAction);
+      document.getElementById('btnFlipCard').addEventListener('click', flipAction);
+
+      document.getElementById('btnMarkRepeat').addEventListener('click', () => {
+        state.cardStatus[card.id] = 'repeat';
+        isCardFlipped = false;
+        currentCardIndex = (currentCardIndex + 1) % cards.length;
+        saveState();
+        renderAll();
+        showToast('Kartu ditambahkan ke antrean Spaced Repetition.');
+      });
+
+      document.getElementById('btnMarkMastered').addEventListener('click', () => {
+        state.cardStatus[card.id] = 'mastered';
+        isCardFlipped = false;
+        currentCardIndex = (currentCardIndex + 1) % cards.length;
+        saveState();
+        renderAll();
+        showToast('Mantap! Kartu ditandai Sudah Paham.');
+      });
+
+      document.getElementById('btnPrevCard').addEventListener('click', () => {
+        isCardFlipped = false;
+        currentCardIndex = (currentCardIndex - 1 + cards.length) % cards.length;
+        renderFlashcardTab(container, mod);
+      });
+
+      document.getElementById('btnNextCard').addEventListener('click', () => {
+        isCardFlipped = false;
+        currentCardIndex = (currentCardIndex + 1) % cards.length;
+        renderFlashcardTab(container, mod);
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // TAB C: KUIS INTERAKTIF (PILIHAN GANDA & ISIAN SINGKAT)
+    // -------------------------------------------------------------------------
+    function renderQuizTab(container, mod) {
+      // In 'Kebut Semalam' mode, prioritize core/trap questions first (or show all with badge)
+      const questions = state.mode === 'kebut'
+        ? mod.quiz.filter(q => q.isCore)
+        : mod.quiz;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
+                Kuis Active Recall — ${mod.code}
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                ${state.mode === 'kebut' ? 'Menampilkan soal inti & jebakan ujian prioritas (Mode Kebut Semalam).' : 'Kombinasi Pilihan Ganda dan Isian Singkat dengan penjelasan instan.'}
+              </p>
+            </div>
+            <button id="btnResetModQuiz" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+              Ulangi Kuis Modul Ini
+            </button>
+          </div>
+
+          <div class="space-y-4" id="quizQuestionList">
+            ${questions.map((q, idx) => renderSingleQuestionCard(q, idx)).join('')}
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnResetModQuiz').addEventListener('click', () => {
+        questions.forEach(q => delete state.quizResults[q.id]);
+        saveState();
+        renderAll();
+        showToast('Jawaban kuis modul ini telah direset.');
+      });
+
+      bindQuizInteractions(questions, () => {
+        saveState();
+        updateProgressUI();
+        renderSidebar();
+        renderQuizTab(container, mod);
+      });
+    }
+
+    function renderSingleQuestionCard(q, idx, showModuleBadge = false) {
+      const saved = state.quizResults[q.id];
+      const hasAnswered = saved !== undefined;
+
+      let bodyHtml = '';
+      if (q.type === 'mcq') {
+        bodyHtml = `
+          <div class="space-y-2 pt-2">
+            ${q.options.map((opt, optIdx) => {
+              let btnStyle = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-slate-800 dark:text-slate-200';
+              if (hasAnswered) {
+                if (optIdx === q.answer) {
+                  btnStyle = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
+                } else if (optIdx === saved.userAnswer && !saved.isCorrect) {
+                  btnStyle = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200';
+                } else {
+                  btnStyle = 'bg-slate-50/50 dark:bg-slate-800/30 border-slate-200/60 dark:border-slate-800 opacity-60';
+                }
+              }
+              return `
+                <button data-qid="${q.id}" data-opt="${optIdx}" class="mcq-opt-btn w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm transition flex items-start gap-3 ${btnStyle}">
+                  <span class="w-6 h-6 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-xs font-extrabold flex-shrink-0">
+                    ${String.fromCharCode(65 + optIdx)}
+                  </span>
+                  <span class="pt-0.5">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        // Short Answer
+        const val = hasAnswered ? saved.userAnswer : '';
+        bodyHtml = `
+          <div class="pt-2 flex flex-col sm:flex-row gap-2">
+            <input type="text" id="input_${q.id}" value="${val.replace(/"/g, '&quot;')}" placeholder="Ketik jawaban singkatmu di sini..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button data-qid="${q.id}" class="short-submit-btn px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition whitespace-nowrap">
+              Cek Jawaban
+            </button>
+          </div>
+        `;
+      }
+
+      let feedbackHtml = '';
+      if (hasAnswered) {
+        feedbackHtml = `
+          <div class="mt-3 p-3.5 rounded-xl border text-xs sm:text-sm leading-relaxed ${
+            saved.isCorrect
+              ? 'bg-emerald-50/90 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
+              : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-200'
+          }">
+            <div class="font-extrabold mb-1">
+              ${saved.isCorrect ? '✔ Jawaban Tepat!' : `✘ Kurang Tepat${q.type === 'short' ? ` — Kunci: ${q.sampleAnswer}` : ''}`}
+            </div>
+            <p>${q.explanation}</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                Soal ${idx + 1} • ${q.type === 'mcq' ? 'Pilihan Ganda' : 'Isian Singkat'}
+              </span>
+              ${showModuleBadge && q.moduleCode ? `<span class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${q.moduleCode}</span>` : ''}
+            </div>
+            ${q.isCore ? '<span class="text-[11px] font-bold text-amber-600 dark:text-amber-400">★ Inti Ujian</span>' : ''}
+          </div>
+          <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug pt-1">
+            ${q.question}
+          </p>
+          ${bodyHtml}
+          ${feedbackHtml}
+        </div>
+      `;
+    }
+
+    function bindQuizInteractions(questions, onUpdate) {
+      document.querySelectorAll('.mcq-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-qid');
+          const optIdx = parseInt(btn.getAttribute('data-opt'), 10);
+          const q = questions.find(item => item.id === qid);
+          if (!q) return;
+          state.quizResults[qid] = {
+            userAnswer: optIdx,
+            isCorrect: optIdx === q.answer
+          };
+          onUpdate();
+        });
+      });
+
+      document.querySelectorAll('.short-submit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-qid');
+          const q = questions.find(item => item.id === qid);
+          const inputEl = document.getElementById(`input_${qid}`);
+          if (!q || !inputEl) return;
+          const rawVal = inputEl.value.trim();
+          if (!rawVal) {
+            showToast('Silakan ketik jawaban terlebih dahulu.');
+            return;
+          }
+          const normalized = rawVal.toLowerCase();
+          const isMatch = q.keywords.some(kw => normalized.includes(kw.toLowerCase()));
+          state.quizResults[qid] = {
+            userAnswer: rawVal,
+            isCorrect: isMatch
+          };
+          onUpdate();
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // SPACED REPETITION & MIXED EXAM VIEW
+    // -------------------------------------------------------------------------
+    function openSpacedReview() {
+      state.activeView = 'review';
+      saveState();
+      closeMobileSidebar();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function generateMixedReviewQuestions() {
+      const queue = getSpacedReviewQueue();
+      const priorityModuleIds = new Set(queue.map(c => c.moduleId));
+      const allQs = getAllQuestions();
+
+      // Prioritize questions from modules with 'repeat' cards, then fill with random questions across PB 11-18
+      const priorityQs = allQs.filter(q => priorityModuleIds.has(q.moduleId));
+      const otherQs = allQs.filter(q => !priorityModuleIds.has(q.moduleId));
+      const shuffledOther = [...otherQs].sort(() => Math.random() - 0.5);
+
+      return [...priorityQs, ...shuffledOther].slice(0, 8);
+    }
+
+    function renderSpacedReviewView(container) {
+      const queue = getSpacedReviewQueue();
+      if (reviewQuestions.length === 0) {
+        reviewQuestions = generateMixedReviewQuestions();
+      }
+
+      container.innerHTML = `
+        <section class="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-slate-900 rounded-2xl border border-amber-200 dark:border-amber-800/60 p-5 sm:p-6 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-500 text-white">
+                Spaced Repetition & Active Recall Campuran
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-2">
+                Kuis Ulangan & Simulasi Lintas PB (11–18)
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
+                Sistem memprioritaskan kartu dan topik yang kamu tandai <strong>"Ulangi Nanti"</strong> atau materi dari hari-hari sebelumnya.
+              </p>
+            </div>
+            <button id="btnShuffleReview" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">
+              🔀 Acak Soal Baru
+            </button>
+          </div>
+        </section>
+
+        <!-- Spaced Repetition Card Queue -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
+              🔁 Antrean Kartu Perlu Diulang (${queue.length} Kartu)
+            </h3>
+          </div>
+
+          ${queue.length === 0 ? `
+            <div class="p-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-center space-y-2">
+              <div class="text-2xl">🎉</div>
+              <p class="text-sm font-bold text-emerald-900 dark:text-emerald-200">Tidak ada kartu yang tertunggak saat ini!</p>
+              <p class="text-xs text-emerald-700 dark:text-emerald-300">Semua kartu sudah dikuasai atau belum ada yang ditandai "Ulangi Nanti". Kamu tetap bisa berlatih soal campuran di bawah ini.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${queue.map(fc => `
+                <div class="p-4 rounded-xl bg-amber-50/50 dark:bg-slate-800/60 border border-amber-200/80 dark:border-slate-700 flex flex-col justify-between gap-3">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">${fc.moduleCode} • ${fc.moduleTitle}</span>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-1">${fc.front}</p>
+                    <details class="mt-2">
+                      <summary class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 cursor-pointer">Lihat Kunci Jawaban</summary>
+                      <p class="mt-1.5 text-xs text-slate-700 dark:text-slate-300 whitespace-pre-line bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">${fc.back}</p>
+                    </details>
+                  </div>
+                  <div class="flex items-center justify-end gap-2 pt-1">
+                    <button data-master-fc="${fc.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                      ✔ Tandai Sudah Paham
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- Mixed Cross-Module Quiz -->
+        <section class="space-y-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white px-1">
+            ✍️ Latihan Soal Campuran Lintas PB (8 Soal Prioritas)
+          </h3>
+          ${reviewQuestions.map((q, idx) => renderSingleQuestionCard(q, idx, true)).join('')}
+        </section>
+      `;
+
+      document.getElementById('btnShuffleReview').addEventListener('click', () => {
+        reviewQuestions = generateMixedReviewQuestions();
+        renderSpacedReviewView(container);
+        showToast('Paket soal campuran baru telah disiapkan!');
+      });
+
+      document.querySelectorAll('[data-master-fc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const fcId = btn.getAttribute('data-master-fc');
+          state.cardStatus[fcId] = 'mastered';
+          saveState();
+          renderAll();
+          showToast('Kartu berhasil dipindahkan ke status Sudah Paham!');
+        });
+      });
+
+      bindQuizInteractions(reviewQuestions, () => {
+        saveState();
+        updateProgressUI();
+        renderSidebar();
+        renderSpacedReviewView(container);
+      });
+    }
+
+    // =========================================================================
+    // 8. MOBILE SIDEBAR & MODAL CONTROLS
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderModeButtons();
+      updateTimerUI();
+      updateProgressUI();
+      renderSidebar();
+      renderMainWorkspace();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & GLOBAL EVENT LISTENERS
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Mode selector buttons in header
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.getAttribute('data-mode');
+          setStudyMode(m);
+          const names = { kebut: 'Kebut Semalam (45m)', jam: 'Beberapa Jam (Pomodoro)', hari: 'Beberapa Hari (Spaced Repetition)' };
+          showToast(`Mode belajar diubah ke: ${names[m]}`);
+        });
+      });
+
+      // Welcome modal mode selection
+      document.querySelectorAll('.welcome-mode-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const m = card.getAttribute('data-select-mode');
+          setStudyMode(m);
+          document.getElementById('welcomeModal').classList.add('hidden');
+        });
+      });
+
+      document.getElementById('btnOpenWelcome').addEventListener('click', () => {
+        document.getElementById('welcomeModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCloseWelcome').addEventListener('click', () => {
+        state.hasChosenMode = true;
+        saveState();
+        document.getElementById('welcomeModal').classList.add('hidden');
+      });
+
+      // Timer controls
+      document.getElementById('btnTimerToggle').addEventListener('click', toggleTimer);
+      document.getElementById('btnTimerReset').addEventListener('click', resetTimer);
+      document.getElementById('btnPomodoroPhase').addEventListener('click', switchPomodoroPhase);
+
+      // Theme toggle
+      document.getElementById('btnThemeToggle').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Sidebar controls
+      document.getElementById('btnToggleSidebar').addEventListener('click', openMobileSidebar);
+      document.getElementById('btnCloseSidebar').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+      document.getElementById('navSpacedReview').addEventListener('click', openSpacedReview);
+
+      // Reset Progress Modal
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.remove('hidden');
+      });
+
+      document.getElementById('btnCancelReset').addEventListener('click', () => {
+        document.getElementById('resetModal').classList.add('hidden');
+      });
+
+      document.getElementById('btnConfirmReset').addEventListener('click', () => {
+        clearInterval(timerInterval);
+        const currentTheme = state.theme;
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        state.theme = currentTheme;
+        state.hasChosenMode = true;
+        reviewQuestions = [];
+        currentCardIndex = 0;
+        isCardFlipped = false;
+        saveState();
+        document.getElementById('resetModal').classList.add('hidden');
+        renderAll();
+        showToast('Seluruh progres belajar berhasil direset ke nol.');
+      });
+
+      // Show welcome modal on first visit
+      if (!state.hasChosenMode) {
+        document.getElementById('welcomeModal').classList.remove('hidden');
+      }
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
